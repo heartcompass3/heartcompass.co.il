@@ -57,3 +57,7 @@ Coaching does not replace mental-health assessment or medical or psychological t
 - [WhatsApp / וואטסאפ](https://wa.me/972544580285): Contact Yossi / פנייה ליוסי.
 - [Email / אימייל](mailto:yossi@heartcompass.co.il): yossi@heartcompass.co.il.
 - [XML sitemap / מפת האתר](https://www.heartcompass.co.il/sitemap.xml): Published page URLs in both languages.
+
+## Editorial policies
+- Hebrew: https://www.heartcompass.co.il/editorial-policy
+- English: https://www.heartcompass.co.il/en/editorial-policy

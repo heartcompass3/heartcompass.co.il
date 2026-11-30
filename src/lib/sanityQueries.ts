@@ -166,6 +166,7 @@ export const ARTICLE_BY_SLUG_QUERY = /* groq */ `
   excerpt,
   publishedAt,
   contentUpdatedAt,
+  yossiReviewedOn,
   authorLine,
   seo{ title, description },
   contentRole,

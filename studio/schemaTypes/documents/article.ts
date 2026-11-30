@@ -101,6 +101,13 @@ export default defineType({
     }),
 
     defineField({
+      name: 'yossiReviewedOn',
+      title: 'תאריך בדיקה אישית של יוסי',
+      description: 'למלא רק אחרי שיוסי בדק אישית את גרסת המאמר בשפה זו. אחרי שינוי תוכן מהותי יש לנקות את התאריך עד לבדיקה חוזרת.',
+      type: 'date',
+    }),
+
+    defineField({
       name: 'contentUpdatedAt',
       title: 'תאריך עדכון תוכן (עדכן ידנית!)',
       type: 'datetime',

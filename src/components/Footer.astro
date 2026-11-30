@@ -37,6 +37,10 @@ if (!resolvedFooterLinks.some((item) => item?.href === '/videos')) {
   resolvedFooterLinks.push({ label: 'וידאו', href: '/videos' })
 }
 
+if (!resolvedFooterLinks.some(item => item?.href === '/editorial-policy')) {
+  resolvedFooterLinks.push({label: 'מדיניות כתיבה ומקורות', href: '/editorial-policy'})
+}
+
 const configuredSocials =
   Array.isArray(settings?.socials) && settings.socials.length > 0
     ? settings.socials

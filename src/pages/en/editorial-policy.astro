@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import site from '../../content/pages/site.json'
+const languageLinks = ['he','en'].map(language => ({language, href: new URL((language === 'en' ? '/en' : '') + '/editorial-policy', site.siteUrl).href}))
+---
+<BaseLayout title="Editorial and research policy | Heart Compass" description="How Heart Compass uses coaching experience, research and examples, and what a personal review date means." language="en" languageLinks={languageLinks}>
+  <main class="max-w-3xl mx-auto px-6 py-16 leading-relaxed">
+    <a class="underline" href="/editorial-policy" lang="he">עברית</a>
+    <h1 class="text-4xl font-bold my-8">Editorial and research policy</h1>
+    <section class="my-6">
+      <h2 class="text-2xl font-bold mb-2">Who writes the articles?</h2>
+      <p>Yossi Medalsi, an emotional coach and the developer of the M.S.A. approach, sets the editorial direction. We use AI tools to help with research, drafting, translation and editing. An article carries a personal review date when Yossi has read and checked that language version himself.</p>
+    </section>
+    <section class="my-6">
+      <h2 class="text-2xl font-bold mb-2">How do we use research?</h2>
+      <p>When an article draws on a study, we identify the researchers or institution in the text and give the source at the end. We check what the researchers actually examined and distinguish their findings from our interpretation as coaches. Research on a related subject cannot establish the effectiveness of the M.S.A. approach.</p>
+    </section>
+    <section class="my-6">
+      <h2 class="text-2xl font-bold mb-2">Where do the stories come from?</h2>
+      <p>We distinguish between Yossi’s personal experiences, coaching cases with identifying details changed, and illustrative scenarios. A case describes one person’s experience. It cannot predict another reader’s outcome.</p>
+    </section>
+    <section class="my-6">
+      <h2 class="text-2xl font-bold mb-2">What do the dates mean?</h2>
+      <p>The update date records a substantive change to the article. A separate personal review date records when Yossi checked the wording, the use of sources and the distinction between coaching and clinical care. Hebrew and English versions are reviewed separately.</p>
+    </section>
+    <section class="my-6">
+      <h2 class="text-2xl font-bold mb-2">Scope and corrections</h2>
+      <p>Our articles offer information about coaching, parenting and relationships. Diagnosis and clinical treatment require an appropriately qualified professional. If you spot an error, send us the article title or link and the passage in question.</p>
+    </section>
+    <a class="underline" href="/en/contact">Contact Heart Compass</a>
+  </main>
+</BaseLayout>

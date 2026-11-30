@@ -16,6 +16,9 @@ import { englishArticleLinkResolver, linkedHebrewArticleSlugs, PUBLISHED_ARTICLE
 const { article, slug, language = "he" } = Astro.props
 const en = language === "en"
 const t = (he: string, english: string) => en ? english : he
+const policyPath = en ? '/en/editorial-policy' : '/editorial-policy'
+const reviewDate = article.yossiReviewedOn && new Date(article.yossiReviewedOn + 'T12:00:00Z')
+const reviewedOn = reviewDate && Number.isFinite(reviewDate.getTime()) ? reviewDate.toLocaleDateString(en ? 'en-GB' : 'he-IL', {timeZone: 'UTC', dateStyle: 'long'}) : null
 const linkedSlugs = en ? linkedHebrewArticleSlugs(article.body, site.siteUrl) : []
 let resolveBodyLink: ((href: string) => string) | undefined
 if (linkedSlugs.length) {
@@ -83,6 +86,7 @@ const ogImage = article.mainImage?.asset?.url
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
+  publishingPrinciples: new URL(policyPath, site.siteUrl).href,
   headline: article.title,
   description,
   abstract: article.aiCitation || undefined,
@@ -251,7 +255,8 @@ const schemas = faqSchema
 
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-primary/60 font-body mt-6 text-sm">
             <span class="font-bold text-primary">{article.authorLine || `מאת ${article.author?.name || site.fullName}`}</span>
-            <span class="inline-flex items-center gap-1 text-accent font-bold"><span>✓</span> {t("נבדק ואומת", "Reviewed")}</span>
+            {reviewedOn && <span>{t("יוסי מדלסי בדק את המאמר ב־", "Reviewed by Yossi Medalsi on ")}<time datetime={article.yossiReviewedOn}>{reviewedOn}</time></span>}
+            <a class="underline" href={policyPath}>{t("איך נכתבים ונבדקים המאמרים", "How we write and review articles")}</a>
             {updatedDate && <><span>•</span><span>{t("עודכן:", "Updated:")} {updatedDate}</span></>}
             {readTime > 0 && <><span>•</span><span>{readTime} {t("דק׳ קריאה", "min read")}</span></>}
           </div>
