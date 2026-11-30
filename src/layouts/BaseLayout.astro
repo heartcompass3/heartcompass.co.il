@@ -138,7 +138,7 @@ const defaultServiceSchema = {
   name: isEn ? 'Heart Compass' : site.brand,
   alternateName: isEn ? site.brand : 'Heart Compass',
   url: site.siteUrl,
-  description: resolvedDescription,
+  description: [resolvedDescription, isEn ? 'Each coaching session lasts 60 minutes and takes place online via Zoom.' : 'כל מפגש אימון נמשך 60 דקות ומתקיים אונליין בזום.'].join(' '),
   founder: { '@id': `${site.siteUrl}/#person` },
   address: businessAddress,
   areaServed: getAreaServed(language),

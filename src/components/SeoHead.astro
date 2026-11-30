@@ -32,7 +32,7 @@ const resolvedTitle = (() => {
 })()
 
 const defaultDescription =
-  clean(site.heroDescription) || 'אימון רגשי תודעתי לשחרור חסמים ומציאת ייעוד.'
+  language === 'en' ? 'Emotional coaching for teens, parents, couples and adults.' : clean(site.heroDescription) || 'אימון רגשי תודעתי לשחרור חסמים ומציאת ייעוד.'
 const resolvedDescription = clean(description) || defaultDescription
 
 const resolvedCanonical = clean(canonical) || site.siteUrl
@@ -77,6 +77,10 @@ const resolvedOgImageAlt = clean(ogImageAlt) || resolvedTitle
 <meta property="og:description" content={resolvedDescription} />
 <meta property="og:url" content={resolvedCanonical} />
 <meta property="og:image" content={resolvedOgImage} />
+{[site.siteUrl, site.siteUrl + '/', site.siteUrl + '/en'].includes(resolvedCanonical) && /[?&]w=1200(?:&|$)/.test(resolvedOgImage) && /[?&]h=630(?:&|$)/.test(resolvedOgImage) && <>
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+</>}
 <meta property="og:image:alt" content={resolvedOgImageAlt} />
 {pageType === 'article' && (
   <>

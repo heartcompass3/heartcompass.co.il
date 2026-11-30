@@ -71,7 +71,7 @@ export function buildServiceSchema(params: {
     '@id': `${url}#service`,
     name,
     ...(serviceType ? { serviceType } : {}),
-    ...(description ? { description } : {}),
+    description: [description, pageLanguage(url) === 'en' ? 'Each coaching session lasts 60 minutes and takes place online via Zoom.' : 'כל מפגש אימון נמשך 60 דקות ומתקיים אונליין בזום.'].filter(Boolean).join(' '),
     ...(audience ? {
       audience: {
         '@type': 'PeopleAudience',

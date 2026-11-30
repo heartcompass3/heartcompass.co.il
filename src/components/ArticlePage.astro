@@ -254,7 +254,7 @@ const schemas = faqSchema
           )}
 
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-primary/60 font-body mt-6 text-sm">
-            <span class="font-bold text-primary">{article.authorLine || `מאת ${article.author?.name || site.fullName}`}</span>
+            <span class="font-bold text-primary">{article.authorLine || (en ? "By Yossi Medalsi" : `מאת ${article.author?.name || site.fullName}`)}</span>
             {reviewedOn && <span>{t("יוסי מדלסי בדק את המאמר ב־", "Reviewed by Yossi Medalsi on ")}<time datetime={article.yossiReviewedOn}>{reviewedOn}</time></span>}
             <a class="underline" href={policyPath}>{t("איך נכתבים ונבדקים המאמרים", "How we write and review articles")}</a>
             {updatedDate && <><span>•</span><span>{t("עודכן:", "Updated:")} {updatedDate}</span></>}

@@ -14,7 +14,8 @@ if (!home) throw new Error('HomePage not found')
 const seoTitle = home.seo?.title
 const seoDescription = home.seo?.description
 const noindex = home.seo?.noindex
-const seoOgImage = home.seo?.ogImage?.asset?.url
+const shareAsset = home.seo?.ogImage?.asset?.url
+const seoOgImage = shareAsset ? `${shareAsset}?w=1200&h=630&fit=fill&bg=ffffff&fm=jpg&q=78` : undefined
 const seoOgImageAlt = home.seo?.ogImage?.alt
 
 // HERO
@@ -45,32 +46,38 @@ const heroH =
     : 1200
 
 const primaryCtaHref = hero.primaryCtaHref
-const primaryCtaLabel = hero.primaryCtaText || 'בוא נדבר תכל׳ס ←'
+const primaryCtaLabel = hero.primaryCtaText || (isEn ? 'Let’s talk →' : 'בוא נדבר תכל׳ס ←')
 const homepageWhatsAppMessage =
   isEn ? 'Hi Yossi, I found Heart Compass and would like to talk about what is happening in my life and how we can work on it.' : 'היי יוסי, הגעתי דרך דף הבית של מצפן הלב. אני רוצה לעבוד על מה שעוצר אותי ולבדוק איך אפשר להתקדם.'
 const primaryCtaHrefWithMessage = primaryCtaHref?.includes('wa.me')
   ? buildWhatsAppHref(site.whatsAppPhone, homepageWhatsAppMessage)
   : primaryCtaHref
 
-const secondaryCtaHref = hero.secondaryCtaHref || '/about'
-const secondaryCtaLabel = hero.secondaryCtaText || 'נעים להכיר, יוסי'
+const secondaryCtaHref = hero.secondaryCtaHref || (isEn ? '/en/about' : '/about')
+const secondaryCtaLabel = hero.secondaryCtaText || (isEn ? 'Meet Yossi' : 'נעים להכיר, יוסי')
 
 // H1 (צהוב, יחיד בדף)
 const H1 =
   home.h1 ||
-  'תהליך אימון וליווי רגשי עמוק לשחרור דפוסים ואמונות מגבילות מהשורש לבני נוער , הורים , זוגות ותהליכי עומק אישיים'
+  (isEn ? 'Emotional coaching for teens, parents, couples and adults' : 'תהליך אימון וליווי רגשי עמוק לשחרור דפוסים ואמונות מגבילות מהשורש לבני נוער, הורים, זוגות ותהליכי עומק אישיים')
 
 // פסקת גשר – Rich קודם, ואם אין אז טקסט
 const bridgeRich = home.introParagraphRich
 const bridgeText =
   home.introParagraph ||
-  'תהליך עומק לשחרור חסמים בזוגיות, הורות, בני נוער ותהליכי עומק אישיים.'
+  (isEn ? 'Work on the emotional patterns that affect your relationships, parenting and personal growth.' : 'תהליך עומק לשחרור חסמים בזוגיות, הורות, בני נוער ותהליכי עומק אישיים.')
 
 // Cards
+const cardIcons: Record<string, string> = {
+  youth: 'M12 21v-8 M12 16C6 16 3 12 3 7c5 0 9 3 9 9Z M12 13c0-6 4-10 10-10 0 6-4 10-10 10Z',
+  parents: 'M3 11 12 3l9 8 M5 10v11h14V10 M9 21v-7h6v7',
+  couples: 'M3 4h12v9H8l-4 3v-3H3Z M17 9h4v10h-2v3l-5-3H9v-3',
+  personal: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M16 8l-2.5 5.5L8 16l2.5-5.5Z',
+}
 const cards = home.cards?.items ?? []
-const cardsSectionTitle = home.cards?.title || 'תחומי האימון'
+const cardsSectionTitle = home.cards?.title || (isEn ? 'Coaching specialties' : 'תחומי האימון')
 const cardsSectionDescription =
-  home.cards?.description || 'אימון רגשי המותאם לקושי, למטרות ולשלב בחיים.'
+  home.cards?.description || (isEn ? 'Emotional coaching for your goals and stage of life.' : 'אימון רגשי המותאם לקושי, למטרות ולשלב בחיים.')
 
 // MSA content is managed in Sanity and rendered at build time.
 const msaIntro = home.methodIntro
@@ -262,7 +269,9 @@ const brandDeep = '#295157'
           class="group rounded-[36px] bg-white shadow-lg border border-foreground/5 p-10 text-center hover:shadow-xl transition"
         >
           <div class="mx-auto h-20 w-20 rounded-3xl bg-accent flex items-center justify-center text-primary text-2xl">
-            ✦
+            <svg aria-hidden="true" focusable="false" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d={cardIcons[item.link?.split('/').filter(Boolean).pop()] || cardIcons.personal} />
+            </svg>
           </div>
 
           <h3 class="mt-8 text-2xl font-black font-display" style={`color:${brandDeep}`}>
