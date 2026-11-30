@@ -28,13 +28,15 @@ jobs:
 
       - name: Install studio dependencies
         working-directory: studio
-        run: npm ci
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false sanity@5.31.1 @sanity/vision@5.31.1
 
       - name: Deploy Sanity Studio
         working-directory: studio
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-        run: npx --yes sanity@latest deploy
+        run: npx sanity deploy
 
       - name: Deploy production schema for publishing integrations
         working-directory: studio
