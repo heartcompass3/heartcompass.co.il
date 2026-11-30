@@ -12,6 +12,8 @@ on:
     branches: [main]
     paths:
       - 'studio/**'
+      - 'src/content/insights-topics.json'
+      - '.github/workflows/deploy-studio.yml'
   workflow_dispatch: {}
 
 jobs:
@@ -22,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install studio dependencies
         working-directory: studio
@@ -33,3 +35,9 @@ jobs:
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
         run: npx sanity deploy
+
+      - name: Deploy production schema for publishing integrations
+        working-directory: studio
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: npx sanity schema deploy
