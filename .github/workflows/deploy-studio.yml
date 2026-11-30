@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install studio dependencies
         working-directory: studio
@@ -34,7 +34,7 @@ jobs:
         working-directory: studio
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-        run: npx sanity deploy
+        run: npx --yes sanity@latest deploy
 
       - name: Deploy production schema for publishing integrations
         working-directory: studio
