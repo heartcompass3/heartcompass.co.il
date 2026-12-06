@@ -1,4 +1,5 @@
 ---
+import LanguageLink from '../components/LanguageLink.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import site from '../content/pages/site.json'
 import { sanity } from '../lib/sanity'
@@ -21,8 +22,9 @@ const categoryMeta = {
 const brandDeep = '#295157'
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} languageLinks={[{language: "he", href: `${site.siteUrl}/tools`}, {language: "en", href: `${site.siteUrl}/en/tools`} ]}>
   <section class="animate-fade-in py-24 bg-background min-h-screen">
+    <div class="mx-auto mb-6 flex max-w-6xl justify-end px-6"><LanguageLink href="/en/tools" language="en" /></div>
     <div class="max-w-7xl mx-auto px-6">
 
       <!-- Header -->

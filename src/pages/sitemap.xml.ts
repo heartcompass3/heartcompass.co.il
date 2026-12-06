@@ -105,6 +105,7 @@ export const GET: APIRoute = async () => {
     { url: '/specialties', lastmod: buildDate },
     // מרכז הכלים — עכשיו יעד של עשרות קישורים פנימיים ("אבחון קצר"), חייב להיות באינדקס
     { url: '/tools', lastmod: buildDate },
+    { url: '/en/tools', lastmod: '' },
     { url: '/tools/parent-conflict-pause', lastmod: '' },
     { url: '/en/tools/parent-conflict-pause', lastmod: '' },
     { url: '/videos', lastmod: buildDate },

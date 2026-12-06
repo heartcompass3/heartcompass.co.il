@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Breadcrumbs from './Breadcrumbs.astro'
 import site from '../content/pages/site.json'
 import { sanity } from '../lib/sanity'
-import { buildBreadcrumbListSchema } from '../lib/breadcrumbs'
+import LanguageLink from './LanguageLink.astro'
 import { buildWhatsAppHref } from '../lib/whatsapp'
 
 const { language = 'he' } = Astro.props
@@ -199,9 +199,9 @@ const hebrewPath = '/tools/parent-conflict-pause'
 const englishPath = '/en/tools/parent-conflict-pause'
 const canonical = new URL(isEn ? englishPath : hebrewPath, site.siteUrl).toString()
 const languageLinks = [{language:'he',href:new URL(hebrewPath,site.siteUrl).href},{language:'en',href:new URL(englishPath,site.siteUrl).href}]
-const library = { name: t('כלים ומדריכים','Knowledge libraries'), href: t('/tools','/en/insights') }
+const toolsPage = { name: t('כלים ומדריכים', 'Tools & Guides'), href: t('/tools', '/en/tools') }
 const defaultWhatsAppHref = buildWhatsAppHref(site.whatsAppPhone, t('היי יוסי, השתמשתי במפענח רגעי הפיצוץ ואשמח לדבר על מה שקורה מול המתבגר שלי.','Hi Yossi, I used Parenting Pause and would like to talk about what happens when tension rises with my teen.'))
-const breadcrumbSchema = buildBreadcrumbListSchema({siteUrl:site.siteUrl,brandName:brands,crumbs:[{name:library.name,item:new URL(library.href,site.siteUrl).href},{name:title,item:canonical}]})
+
 const answer = t('כשהוויכוח עם המתבגר מתחמם, אפשר לעצור לרגע, לזהות מה קרה ומה זה עורר בכם, ולבחור משפט שיאפשר לחזור לשיחה.','When an argument with your teen heats up, pause to notice what happened and how you feel. Then choose what you can say now and when you’ll come back to the conversation.')
 const schema = {
   '@context':'https://schema.org', '@type':'WebPage', name:title, url:canonical, inLanguage:language, description,
@@ -216,12 +216,14 @@ const labels = {
   contactPrefix:t('היי יוסי, השתמשתי במפענח רגעי הפיצוץ.','Hi Yossi, I used Parenting Pause.'),
 }
 ---
-<BaseLayout title={`${title} | ${brands}`} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[breadcrumbSchema, schema]}>
+<BaseLayout title={`${title} | ${brands}`} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[schema]}>
   <section class="animate-fade-in py-16 md:py-24 bg-background min-h-screen">
     <div class="max-w-3xl mx-auto px-6">
-      <Breadcrumbs withSchema={false} items={[library, { name: title }]} />
+      <Breadcrumbs language={language} items={[toolsPage, { name: t("מפענח רגעי הפיצוץ", "Parenting Pause"), href: canonical }]} />
 
-      <a href={isEn ? hebrewPath : englishPath} hreflang={isEn ? 'he' : 'en'} lang={isEn ? 'he' : 'en'} class="inline-block mb-6 underline">{isEn ? 'עברית' : 'English'}</a>
+      <div class="mb-6 flex justify-end">
+        <LanguageLink href={isEn ? hebrewPath : englishPath} language={isEn ? 'he' : 'en'} />
+      </div>
       <header class="text-center mb-10 md:mb-14">
         <p class="text-accent font-display font-black text-sm tracking-wide mb-4">
           {tool.eyebrow}

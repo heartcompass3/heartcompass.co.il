@@ -41,7 +41,7 @@ const breadcrumbSchema = withSchema
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
     {trail.map((it: any, i: number) => (
       <li class="flex items-center gap-x-2">
-        {i > 0 && <span class="text-primary/30 select-none">‹</span>}
+        {i > 0 && <span aria-hidden="true" class="text-primary/30 select-none">{language === "en" ? "›" : "‹"}</span>}
         {it.href && i < trail.length - 1 ? (
           <a href={it.href} class="hover:text-accent transition-colors">{it.name}</a>
         ) : (
