@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import LanguageLink from '../../components/LanguageLink.astro'
+import site from '../../content/pages/site.json'
+
+const canonical = new URL('/en/tools', site.siteUrl).href
+const languageLinks = [
+  { language: 'he', href: new URL('/tools', site.siteUrl).href },
+  { language: 'en', href: canonical },
+]
+---
+<BaseLayout language="en" title="Tools & Guides | Heart Compass" description="Practical tools from Heart Compass. Try Parenting Pause to find a next step when a conversation with your teen heats up." canonical={canonical} languageLinks={languageLinks}>
+  <section class="py-16 md:py-24 bg-background min-h-screen">
+    <div class="mx-auto max-w-3xl px-6">
+      <Breadcrumbs language="en" items={[{ name: 'Tools & Guides', href: canonical }]} />
+      <div class="mb-6 flex justify-end"><LanguageLink href="/tools" language="he" /></div>
+      <h1 class="mb-8 text-4xl md:text-5xl font-black text-primary font-display">Tools &amp; Guides</h1>
+      <article class="rounded-3xl border border-primary/10 bg-white p-6 md:p-8">
+        <h2 class="mb-3 text-2xl font-bold text-primary">Parenting Pause</h2>
+        <p class="mb-5 text-primary/75">When tension rises with your teen, answer two questions to find one practical step and words you can use.</p>
+        <a class="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-white" href="/en/tools/parent-conflict-pause">Open Parenting Pause</a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
