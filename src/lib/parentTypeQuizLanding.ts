@@ -1,7 +1,5 @@
-import { quizCopy } from './parentTypeQuiz'
-
 const paragraphs = [
-  'Your child says one thing and you react before you have time to think. Later, when the house is quiet, you find yourself wondering why that particular moment got to you.',
+  'You ask your child how school went. They say “Fine” and head straight to their room. You find yourself asking another question through the door. Later, when things have settled, you wonder why it felt so urgent to get an answer right then.',
   'Looking back at a few moments like that can help you spot your usual response under pressure.',
   'What do the four results mean?',
   'The quiz looks at four ways parents tend to respond. Each comes with a strength and a place where it helps to check what your child needs.',
@@ -15,9 +13,9 @@ const paragraphs = [
 ]
 
 export const parentTypeQuizLandingEn = {
-  title: quizCopy.en.title,
+  title: 'What kind of parent are you under pressure?',
   subtitle: 'When your child shuts the door or asks for something just as you’ve run out of energy, what do you do first? Five scenes from everyday family life help you see what you tend to do and what to look for next time.',
-  seoDescription: quizCopy.en.description,
+  seoDescription: 'What do you do when tension rises with your child? Explore four common responses and find out what to expect from the five-question Heart Compass quiz.',
   content: paragraphs.map((text, index) => ({
     _type: 'block', _key: `quiz-en-${index}`, style: [2, 8].includes(index) ? 'h2' : 'normal',
     markDefs: [],
@@ -29,10 +27,11 @@ export const parentTypeQuizLandingEn = {
     'Take one question into the next difficult moment at home',
   ],
   cta: 'Continue to the quiz',
+  newsletterConsentText: 'I agree to receive resources, updates and workshop invitations by email and WhatsApp, including an invitation to join a WhatsApp group.',
   trustText: 'Fill in the form to open the quiz. Your result will appear after the fifth question.',
   faqItems: [
     {question: 'What will I get at the end?', answer: 'You’ll get one of four profiles based on your answers, with a strength, something to watch for and a question to consider next time.'},
     {question: 'What if I react differently in different situations?', answer: 'Answer based on what usually happens at home. If two profiles feel familiar, you can look at when each response shows up.'},
-    {question: 'How do I access the quiz?', answer: 'Fill out the form on this page and choose one response in each of the five scenes. The result appears on screen as soon as you finish.'},
+    {question: 'How do I access the quiz?', answer: 'Enter your name, mobile number and email, and agree to receive updates. Then choose one response in each of the five scenes. The result appears on screen as soon as you finish.'},
   ],
 }
