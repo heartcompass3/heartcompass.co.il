@@ -353,38 +353,34 @@ const brandDeep = '#295157'
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-      {isEn ? (
-        <a href="/en/tools" class="rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-          <h3 class="text-2xl font-black font-display mb-3" style={`color:${brandDeep}`}>Tools &amp; Guides</h3>
-          <p class="text-foreground/75 font-body leading-relaxed mb-6 flex-1">
-            Find words for a tense moment with your teen or explore how you tend to react under pressure at home.
-          </p>
-          <span class="self-start inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3 font-body font-bold text-primary shadow-sm">
-            Browse tools &amp; guides <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      ) : (
-        <article class="rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col">
-          <div class="inline-flex items-center gap-2 self-start rounded-full bg-accent/15 px-3.5 py-1 text-xs font-body font-bold text-gold-dark mb-4">
-            כלי אינטראקטיבי להורים
-          </div>
-          <h3 class="text-2xl font-black font-display mb-3" style={`color:${brandDeep}`}>
-            מפענח רגעי הפיצוץ עם המתבגר
-          </h3>
-          <p class="text-foreground/75 font-body leading-relaxed mb-6 flex-1">
-            עונים על שתי שאלות קצרות על רגע מתוח בבית ומקבלים כיוון מעשי, בהירות ומשפטים שאפשר לומר כבר היום.
-          </p>
-          <div class="flex flex-wrap items-center gap-4">
-            <a href="/tools/parent-conflict-pause" class="inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3 font-body font-bold text-primary shadow-sm hover:opacity-90 transition">
-              <span>לפתיחת הכלי האינטראקטיבי</span>
-              <span aria-hidden="true">←</span>
-            </a>
-            <a href="/tools" class="font-body font-bold text-sm text-primary/80 underline underline-offset-4 hover:text-primary">
-              לכל הכלים והמדריכים
-            </a>
-          </div>
-        </article>
-      )}
+      <article class:list={["rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col", {relative: isEn}]}>
+        <div class="inline-flex items-center gap-2 self-start rounded-full bg-accent/15 px-3.5 py-1 text-xs font-body font-bold text-gold-dark mb-4">
+          {isEn ? 'Interactive tool for parents' : 'כלי אינטראקטיבי להורים'}
+        </div>
+        <h3 class="text-2xl font-black font-display mb-3" style={`color:${brandDeep}`}>
+          {isEn ? 'Parenting Pause - When tension rises with your teen' : 'מפענח רגעי הפיצוץ עם המתבגר'}
+        </h3>
+        <p class="text-foreground/75 font-body leading-relaxed mb-6 flex-1">
+          {isEn
+            ? 'Answer two quick questions about a heated moment at home and get one clear next step and practical words you can use today.'
+            : 'עונים על שתי שאלות קצרות על רגע מתוח בבית ומקבלים כיוון מעשי, בהירות ומשפטים שאפשר לומר כבר היום.'}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href={isEn ? '/en/tools/parent-conflict-pause' : '/tools/parent-conflict-pause'}
+            class:list={["inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3 font-body font-bold text-primary shadow-sm hover:opacity-90 transition", {"relative z-10": isEn}]}
+          >
+            <span>{isEn ? 'Open Parenting Pause' : 'לפתיחת הכלי האינטראקטיבי'}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+          </a>
+          <a
+            href={isEn ? '/en/tools' : '/tools'}
+            class:list={["font-body font-bold text-sm text-primary/80 underline underline-offset-4 hover:text-primary", {"after:absolute after:inset-0 after:rounded-[28px] after:content-['']": isEn}]}
+          >
+            {isEn ? 'All tools & guides' : 'לכל הכלים והמדריכים'}
+          </a>
+        </div>
+      </article>
 
       <article class="rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col">
         <div class="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3.5 py-1 text-xs font-body font-bold text-primary mb-4">
