@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Breadcrumbs from './Breadcrumbs.astro'
 import site from '../content/pages/site.json'
-import { sanity } from '../lib/sanity'
+import { sanity, urlFor } from '../lib/sanity'
 import LanguageLink from './LanguageLink.astro'
 import { buildWhatsAppHref } from '../lib/whatsapp'
 
@@ -190,7 +190,17 @@ const fallback = {
     "secondQuestion": "מה התעורר בכם ברגע הזה?"
   }
 }
-const page = isEn ? english : await sanity.fetch(`*[_id == "parent-conflict-pause"][0]{title, subtitle, seoDescription, interactiveTool}`)
+const source = await sanity.fetch(`*[_id == "parent-conflict-pause"][0]{title, subtitle, seoDescription, interactiveTool, mainImage{crop, hotspot, asset}}`)
+const page = isEn ? english : source
+const heroImage = isEn && source?.mainImage?.asset
+  ? urlFor(source.mainImage).width(960).height(640).fit('crop').url()
+  : undefined
+const imageAlt = 'A parent pauses with a hand on her chest at home'
+const questions = [
+  { question: 'When is this tool useful?', answer: 'Try it when a conversation is getting louder, your teen has walked away, or you can feel yourself about to repeat a demand. You can also use it after an argument to work out how to reopen the conversation.' },
+  { question: 'Does pausing mean I drop the boundary?', answer: 'You can keep the boundary and say when you’ll return to it. If a disagreement about screen time has turned into shouting, for example, set a time to talk again and come back to the original agreement.' },
+  { question: 'What will I get after answering?', answer: 'You’ll see a short explanation of what the moment may have brought up for you, one practical next step, and a sentence you can adapt. You can copy the sentence to keep it handy.' },
+]
 const tool = page?.interactiveTool || fallback.interactiveTool
 const title = page?.title || fallback.title
 const description = page?.seoDescription || fallback.seoDescription
@@ -216,14 +226,25 @@ const labels = {
   contactPrefix:t('היי יוסי, השתמשתי במפענח רגעי הפיצוץ.','Hi Yossi, I used Parenting Pause.'),
 }
 ---
-<BaseLayout title={`${title} | ${brands}`} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[schema]}>
+<BaseLayout title={`${title} | ${brands}`} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[schema]} ogImage={heroImage} ogImageAlt={heroImage ? imageAlt : undefined}>
   <section class="animate-fade-in py-16 md:py-24 bg-background min-h-screen">
-    <div class="max-w-3xl mx-auto px-6">
+    <div class:list={['mx-auto px-6', isEn ? 'max-w-5xl' : 'max-w-3xl']}>
       <Breadcrumbs language={language} items={[toolsPage, { name: t("מפענח רגעי הפיצוץ", "Parenting Pause"), href: canonical }]} />
 
       <div class="mb-6 flex justify-end">
         <LanguageLink href={isEn ? hebrewPath : englishPath} language={isEn ? 'he' : 'en'} />
       </div>
+      {isEn ? (
+        <header class="mb-10 grid items-center gap-7 md:mb-14 md:grid-cols-2 md:gap-10">
+          <div>
+            <h1 class="mb-5 text-4xl font-black text-primary font-display md:text-5xl">Parenting Pause</h1>
+            <p class="mb-5 text-xl leading-relaxed text-primary/80">What can you say when an argument with your teen is about to get worse?</p>
+            <p class="mb-6 leading-relaxed text-primary/75">You called through the door twice. From inside came, “Leave me alone.” Before you call again, take a minute to notice what’s pushing you to respond. Two choices will give you one practical next step and words you can use.</p>
+            <a href="#parenting-pause-tool" class="inline-flex min-h-11 items-center rounded-2xl bg-primary px-6 font-bold text-white">Try Parenting Pause</a>
+          </div>
+          {heroImage && <img src={heroImage} alt={imageAlt} width="960" height="640" decoding="async" class="aspect-[3/2] w-full rounded-[2rem] object-cover shadow-elegant" />}
+        </header>
+      ) : (
       <header class="text-center mb-10 md:mb-14">
         <p class="text-accent font-display font-black text-sm tracking-wide mb-4">
           {tool.eyebrow}
@@ -236,8 +257,9 @@ const labels = {
         </p>
       <p class="mt-4 text-primary/75">{answer}</p>
       </header>
+      )}
 
-      <div class="bg-white rounded-[2.5rem] shadow-elegant border border-primary/10 p-6 md:p-10" data-parent-pause-tool>
+      <div id="parenting-pause-tool" class="scroll-mt-28 bg-white rounded-[2.5rem] shadow-elegant border border-primary/10 p-6 md:p-10" data-parent-pause-tool>
         
         {/* Grounding Breathing Screen (Initial) */}
         <div data-screen="breathe" class="text-center py-6">
@@ -381,6 +403,22 @@ const labels = {
 
       </div>
 
+      {isEn && <section class="mt-12 grid gap-8 md:grid-cols-2">
+        <div>
+          <h2 class="mb-3 text-2xl font-black text-primary font-display">How to use your result</h2>
+          <p class="leading-relaxed text-primary/80">Pick what actually happened and the feeling you recognised in yourself. Read the suggested sentence and change any words that don’t sound like you. If you say you’ll check in after dinner, come back after dinner. That follow-through gives the pause a clear end.</p>
+          <p class="mt-4 leading-relaxed text-primary/80">Parenting Pause draws on the mapping stage of <a href="/en/method" class="font-bold underline underline-offset-4">the M.S.A. approach</a>. If the same reaction keeps coming up at home, it gives you a specific moment to bring to <a href="/en/specialties/parents" class="font-bold underline underline-offset-4">parent coaching</a>.</p>
+        </div>
+        <div>
+          <h2 class="mb-3 text-2xl font-black text-primary font-display">Frequently asked questions</h2>
+          {questions.map(({question, answer}) => (
+            <details class="mb-3 rounded-2xl border border-primary/15 bg-white px-5 py-4">
+              <summary class="cursor-pointer font-bold text-primary">{question}</summary>
+              <p class="mt-3 leading-relaxed text-primary/80">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>}
       <aside class="mt-8 rounded-3xl bg-white border border-primary/10 p-7 text-start">
         <h2 class="text-xl font-black text-primary font-display mb-3">{tool.safetyTitle}</h2>
         <p class="text-primary/75 font-body leading-relaxed">{tool.safetyText}</p>

@@ -109,6 +109,7 @@ const faqSchema = pageData.faqItems?.length > 0
         <header class="mb-10">
           <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight italic">{pageData.title}</h1>
           {pageData.subtitle && <p class="text-xl md:text-2xl text-slate-600 leading-relaxed">{pageData.subtitle}</p>}
+          {english && isParentQuiz && <a href="#quiz-registration" class="mt-6 inline-flex min-h-11 items-center rounded-2xl bg-primary px-6 font-bold text-white">Get started</a>}
         </header>
 
         {bullets.length > 0 && (
@@ -130,11 +131,11 @@ const faqSchema = pageData.faqItems?.length > 0
 
         {pageData.content && (
           <div class="prose prose-lg text-slate-700 mb-8 leading-relaxed">
-            <PortableText value={pageData.content} />
+            <PortableText value={pageData.content} language={language} internalLinksInSameTab={english} />
           </div>
         )}
 
-        <section class="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-100">
+        <section id={english && isParentQuiz ? 'quiz-registration' : undefined} class="scroll-mt-8 bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-100">
           <form action="/api/lead" method="POST" class="space-y-4">
             <input type="hidden" name="_next" value={isParentQuiz ? quizPath[language] : isToolLanding ? pageData.externalUrl : nextUrl}>
             <input type="hidden" name="language" value={language}>
@@ -172,8 +173,8 @@ const faqSchema = pageData.faqItems?.length > 0
       </div>
 
       {pageData.imageUrl && (
-        <div class="w-full lg:w-1/2 bg-slate-100 order-1 lg:order-2 relative h-64 lg:h-auto">
-          <img src={pageData.imageUrl} alt={isParentQuiz ? (english ? 'Illustration for the Heart Compass parenting quiz' : 'איור לשאלון על תגובות הורים ברגעי מתח בבית') : pageData.title} class="absolute inset-0 w-full h-full object-cover" />
+        <div class:list={['w-full lg:w-1/2 order-1 lg:order-2 relative', english && isParentQuiz ? 'bg-slate-50 p-4 md:p-8 lg:self-start lg:sticky lg:top-0' : 'bg-slate-100 h-64 lg:h-auto']}>
+          <img src={pageData.imageUrl} alt={isParentQuiz ? (english ? 'A mother and her teenage son during a tense conversation at home' : 'איור לשאלון על תגובות הורים ברגעי מתח בבית') : pageData.title} class:list={[english && isParentQuiz ? 'aspect-square w-full rounded-2xl object-cover' : 'absolute inset-0 w-full h-full object-cover']} />
         </div>
       )}
     </div>

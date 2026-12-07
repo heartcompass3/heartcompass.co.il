@@ -20,6 +20,26 @@ const title = page?.title || 'Tools & Guides'
 const description = page?.seo?.description || page?.excerpt ||
   'Practical tools from Heart Compass. Try Parenting Pause to find a next step when a conversation with your teen heats up.'
 const sections = libraryIntroSections(page?.body ?? [])
+const relatedTools = {
+  '/en/tools/parent-conflict-pause': {
+    id: 'parent-conflict-pause',
+    alt: 'A parent pauses with a hand on her chest at home',
+  },
+  '/en/guide/parent-type-quiz': {
+    id: 'RBIRsGiM9cVbQ5zD8xLupx',
+    alt: 'A mother and her teenage son during a tense conversation at home',
+  },
+} as const
+const assets = await sanity.fetch(`*[_id in $ids]{_id, mainImage{crop, hotspot, asset}}`, {
+  ids: Object.values(relatedTools).map(tool => tool.id),
+})
+const images = new Map(assets.map((item: { _id: string; mainImage?: { asset?: { _ref: string } } }) => [item._id, item.mainImage]))
+const cards = sections.map(section => {
+  const href = section.body.flatMap(block => block.markDefs ?? []).find(mark => mark._type === 'link')?.href
+  const tool = relatedTools[href as keyof typeof relatedTools]
+  const image = tool && images.get(tool.id)
+  return { ...section, image: image?.asset ? urlFor(image).width(900).height(540).fit('crop').url() : undefined, alt: tool?.alt }
+})
 const canonical = page?.seo?.canonical || new URL('/en/tools', site.siteUrl).href
 const shareImage = page?.seo?.ogImage?.asset
   ? urlFor(page.seo.ogImage).width(1200).height(630).fit('crop').format('jpg').quality(82).url()
@@ -45,17 +65,20 @@ const schema = page ? [{
 ---
 <BaseLayout language="en" title={page?.seo?.title || `${title} | Heart Compass`} description={description} canonical={canonical} languageLinks={languageLinks} noindex={page?.seo?.noindex} schema={schema} ogImage={shareImage} ogImageAlt={page?.seo?.ogImage?.alt}>
   <section class="py-16 md:py-24 bg-background min-h-screen">
-    <div class="mx-auto max-w-3xl px-6">
+    <div class="mx-auto max-w-6xl px-6">
       <Breadcrumbs language="en" items={[{ name: title, href: canonical }]} />
       <div class="mb-6 flex justify-end"><LanguageLink href="/tools" language="he" /></div>
       <h1 class="mb-8 text-4xl md:text-5xl font-black text-primary font-display">{title}</h1>
-      {page?.excerpt && <p class="mb-8 text-lg leading-relaxed text-primary/80">{page.excerpt}</p>}
-      {sections.length ? (
-        <div class="space-y-4">
-          {sections.map(({ title: sectionTitle, body }) => (
-            <article class="tool-card rounded-3xl border border-primary/10 bg-white p-6 text-primary md:p-8">
-              {sectionTitle && <h2 class="mb-3 text-2xl font-bold">{sectionTitle}</h2>}
-              <PortableText value={body} language="en" internalLinksInSameTab />
+      {page?.excerpt && <p class="mb-8 max-w-3xl text-lg leading-relaxed text-primary/80">{page.excerpt}</p>}
+      {cards.length ? (
+        <div class="grid gap-6 md:grid-cols-2">
+          {cards.map(({ title: sectionTitle, body, image, alt }) => (
+            <article class="tool-card overflow-hidden rounded-3xl border border-primary/10 bg-white text-primary shadow-sm">
+              {image && <img src={image} alt={alt} width="900" height="540" decoding="async" class="aspect-[5/3] w-full object-cover" />}
+              <div class="p-6 md:p-8">
+                {sectionTitle && <h2 class="mb-3 text-2xl font-bold">{sectionTitle}</h2>}
+                <PortableText value={body} language="en" internalLinksInSameTab />
+              </div>
             </article>
           ))}
         </div>
