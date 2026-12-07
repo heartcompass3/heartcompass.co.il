@@ -345,3 +345,11 @@ const isActive = (href) => {
   </script>
 
 </nav>
+
+<style>
+  @media (max-width: 1023px) {
+    nav[data-nav]:has([data-menu-button][aria-expanded='true']) {
+      z-index: 1001;
+    }
+  }
+</style>
