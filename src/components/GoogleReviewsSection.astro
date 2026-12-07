@@ -1,0 +1,96 @@
+---
+import googleReviews from '../data/google-reviews.json'
+
+const { language = 'he' } = Astro.props
+const isEn = language === 'en'
+
+const rating = Number(googleReviews.rating || 5).toFixed(1)
+const count = googleReviews.userRatingCount || googleReviews.reviews?.length || 0
+const profileUrl = googleReviews.googleProfileUrl || 'https://share.google/pJpq1ubqHblN5v12J'
+const reviews = Array.isArray(googleReviews.reviews) ? googleReviews.reviews : []
+---
+
+{reviews.length > 0 && (
+  <section class="mb-14" aria-labelledby="google-reviews-title" lang={language} dir={isEn ? 'ltr' : 'rtl'}>
+    <div class="mx-auto mb-10 max-w-3xl text-center">
+      <div class="inline-flex items-center gap-2.5 rounded-full border border-primary/15 bg-white px-4 py-2 text-xs sm:text-sm font-body font-bold text-primary shadow-sm mb-4">
+        <span class="inline-flex items-center gap-0.5 text-[#fbbc04]" aria-hidden="true">
+          {Array.from({ length: 5 }).map(() => (
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+          ))}
+        </span>
+        <span>
+          {isEn
+            ? `${rating} / 5.0 · Based on ${count} verified Google reviews`
+            : `${rating} מתוך 5 · מבוסס על ${count} ביקורות מאומתות ב-Google`}
+        </span>
+      </div>
+
+      <h2 id="google-reviews-title" class="font-display text-3xl md:text-4xl font-black text-primary mb-3">
+        {isEn ? 'What clients share on Google' : 'מה מספרים לקוחות בדף העסקי ב-Google'}
+      </h2>
+      <p class="font-body text-base sm:text-lg text-primary/75 max-w-2xl mx-auto leading-relaxed">
+        {isEn
+          ? 'Public verified reviews from clients who worked with Yossi Medalsi at Heart Compass.'
+          : 'ביקורות ציבוריות ומאומתות של מתאמנים שעברו תהליך עם יוסי מדלסי במצפן הלב.'}
+      </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto">
+      {reviews.map((review) => {
+        const displayAuthor = isEn ? (review.authorNameEn || review.authorName) : review.authorName
+        const displayMeta = isEn ? (review.authorMetaEn || review.authorMeta) : review.authorMeta
+        const displayText = isEn ? (review.textEn || review.textHe) : review.textHe
+        const isTranslated = isEn && Boolean(review.textEn)
+
+        return (
+          <article class="rounded-[28px] bg-white border border-primary/15 p-7 shadow-md hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="inline-flex items-center gap-0.5 text-[#fbbc04]" aria-label={`${review.rating} / 5`}>
+                  {Array.from({ length: review.rating || 5 }).map(() => (
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <span class="text-xs font-body font-semibold text-primary/60">
+                  {isEn ? review.relativeTimeEn : review.relativeTimeHe}
+                </span>
+              </div>
+
+              <p class="font-body text-primary/85 text-base leading-relaxed">
+                "{displayText}"
+              </p>
+
+              {isTranslated && (
+                <p class="mt-2 text-xs font-body text-primary/50 italic">
+                  Translated from Hebrew
+                </p>
+              )}
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-primary/10 flex items-center justify-between gap-2 text-sm">
+              <span class="font-display font-bold text-primary">{displayAuthor}</span>
+              <span class="font-body text-xs text-primary/60">{displayMeta}</span>
+            </div>
+          </article>
+        )
+      })}
+    </div>
+
+    <div class="mt-8 text-center">
+      <a
+        href={profileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-2xl border border-primary/25 bg-white px-6 py-3 font-body font-bold text-primary shadow-sm hover:shadow hover:border-accent/60 transition"
+      >
+        <span>{isEn ? 'View & leave a review on Google' : 'לצפייה והוספת ביקורת בדף העסקי ב-Google'}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+)}

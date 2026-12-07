@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import PortableText from '../components/PortableText.astro'
 import { urlFor } from '../lib/sanity'
 import ContactInquiryForm from './ContactInquiryForm.astro'
+import GoogleReviewsSection from './GoogleReviewsSection.astro'
 import LanguageLink from './LanguageLink.astro'
+import WhatsAppTestimonials from './WhatsAppTestimonials.astro'
 import { buildWhatsAppHref } from '../lib/whatsapp'
 import site from '../content/pages/site.json'
 
@@ -133,6 +135,36 @@ const aeoSchema = (aiCitation || painTags.length > 0 || aiContext)
 const bottomCtaText = home.bottomCtaText
 const bottomCtaHref = home.bottomCtaHref
 
+const whatsappTestimonials = isEn
+  ? [
+      {
+        context: 'Speaking up & boundaries',
+        time: 'After a session',
+        role: '1-on-1 coaching · Anonymous',
+        text: "I wasn't afraid of confrontation during that conversation... I stood my ground and said everything that was bothering me, and suddenly the reaction was completely different from before.",
+      },
+      {
+        context: 'Self-worth & boundaries',
+        time: 'Between sessions',
+        role: '1-on-1 coaching · Anonymous',
+        text: 'I walked into the conversation prepared without taking things personally. I told him clearly what works for me and what feels fair - I am really glad we worked through it beforehand.',
+      },
+    ]
+  : [
+      {
+        context: 'גבולות ועמידה על שלי',
+        time: 'אחרי מפגש',
+        role: 'מתוך ליווי אישי · בעילום שם',
+        text: 'לא היה לי פחד מעימות בשיחה... עמדתי על שלי ואמרתי את כל מה שהפריע לי, ופתאום ההתנהגות הייתה מאוד שונה ממקודם.',
+      },
+      {
+        context: 'הערכה עצמית ומו״מ',
+        time: 'בין מפגשים',
+        role: 'מתוך ליווי אישי · בעילום שם',
+        text: 'הגעתי מוכן לשיחה מבלי לקחת את הדברים אישית. אמרתי לו שאם הוא פונה אלי, אני מעוניין בהצעה שווה - אני שמח שדיברנו על זה.',
+      },
+    ]
+
 // צבע כותרות לפי הלוגו
 const brandDeep = '#295157'
 ---
@@ -150,6 +182,7 @@ const brandDeep = '#295157'
   ogImage={seoOgImage}
   ogImageAlt={seoOgImageAlt}
   preload={{ srcset: heroSrcset, sizes: heroSizes, href: heroImg }}
+  includeReviewsSchema={true}
   schema={[...(aeoSchema ? [aeoSchema] : []), ...(faqSchema ? [faqSchema] : [])]}
 >
   <!-- HERO -->
@@ -411,6 +444,22 @@ const brandDeep = '#295157'
         </div>
       </article>
     </div>
+  </section>
+
+  <!-- הוכחה חברתית: ביקורות Google + רגעי שינוי מוואטסאפ -->
+  <section class="container mx-auto px-6 pt-16">
+    <GoogleReviewsSection language={language} />
+    <WhatsAppTestimonials
+      isEn={isEn}
+      title={isEn ? 'Moments of change from the field' : 'רגעי שינוי מתוך התהליכים'}
+      subtitle={isEn
+        ? 'Real shifts shared between sessions when old patterns give way to clear choices.'
+        : 'הודעות אותנטיות שנשלחו בין מפגשים כשדפוסים ישנים מפנים מקום לבחירה חדשה.'}
+      disclaimer={isEn
+        ? 'Authentic 1-on-1 coaching messages, shared anonymously for privacy'
+        : 'הודעות אותנטיות מתוך ליוויים אישיים, בעילום שם מלא לשמירה על סודיות'}
+      items={whatsappTestimonials}
+    />
   </section>
 
   <!-- FAQ -->

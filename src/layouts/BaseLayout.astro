@@ -2,6 +2,7 @@
 import site from '../content/pages/site.json'
 import '../styles/global.css'
 import { getAreaServed, getCoachingTopics, getProfessionalCredentials } from '../lib/schema'
+import googleReviews from '../data/google-reviews.json'
 import { sanity } from '../lib/sanity'
 import { SITE_SETTINGS_QUERY } from '../lib/sanityQueries'
 
@@ -38,6 +39,7 @@ const {
   // Pages that already fetched settings (currently /contact) can pass them in
   // so the layout does not issue a second request.
   siteSettings,
+  includeReviewsSchema = false,
 } = Astro.props
 
 let resolvedSiteSettings = siteSettings ?? null
@@ -166,6 +168,23 @@ const defaultServiceSchema = {
     // ולא קיים שום פריט כזה. אין כרגע פריט Wikidata אמיתי לעסק או למייסד.
   ],
   knowsAbout: getCoachingTopics(language),
+  ...(includeReviewsSchema && Array.isArray(googleReviews.reviews) && googleReviews.reviews.length > 0
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: googleReviews.rating,
+          reviewCount: googleReviews.userRatingCount || googleReviews.reviews.length,
+          bestRating: 5,
+          worstRating: 1,
+        },
+        review: googleReviews.reviews.map((r) => ({
+          '@type': 'Review',
+          author: { '@type': 'Person', name: isEn ? (r.authorNameEn || r.authorName) : r.authorName },
+          reviewRating: { '@type': 'Rating', ratingValue: r.rating || 5, bestRating: 5, worstRating: 1 },
+          reviewBody: isEn ? (r.textEn || r.textHe) : r.textHe,
+        })),
+      }
+    : {}),
 }
 
 const personSchema = {
