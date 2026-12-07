@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from './Breadcrumbs.astro'
+import LanguageLink from './LanguageLink.astro'
+import { localizedQuiz, quizGuide, quizPath, quizTools, type QuizLanguage } from '../lib/parentTypeQuiz'
+import site from '../content/pages/site.json'
+
+const { language } = Astro.props as { language: QuizLanguage }
+const alternate = language === 'en' ? 'he' : 'en'
+const copy = localizedQuiz(language)
+const canonical = new URL(quizPath[language], site.siteUrl).href
+const languageLinks = [
+  {language: 'he', href: new URL(quizPath.he, site.siteUrl).href},
+  {language: 'en', href: new URL(quizPath.en, site.siteUrl).href},
+]
+const schema = {
+  '@context': 'https://schema.org', '@type': 'WebPage', url: canonical, inLanguage: language,
+  name: copy.title, description: copy.description, abstract: copy.abstract,
+  disambiguatingDescription: copy.context, keywords: copy.keywords,
+}
+---
+<BaseLayout language={language} title={copy.title} description={copy.description} canonical={canonical} languageLinks={languageLinks}>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <section class="bg-background px-4 py-12 md:py-20">
+    <div class="mx-auto max-w-2xl">
+      <Breadcrumbs language={language} items={[{name: copy.tools, href: quizTools[language]}, {name: copy.title, href: canonical}]} />
+      <div class="mb-4 flex justify-end"><LanguageLink href={quizPath[alternate]} language={alternate} /></div>
+      <div id="parent-type-quiz" data-copy={JSON.stringify(copy)} data-guide={quizGuide[language]} class="rounded-3xl border border-primary/10 bg-white p-5 md:p-10 text-primary">
+        <h1 class="mb-6 text-3xl font-black md:text-4xl">{copy.title}</h1>
+        <div data-intro>
+          <p class="mb-6 text-lg leading-relaxed">{copy.intro}</p>
+          <button type="button" data-start class="quiz-action">{copy.start}</button>
+        </div>
+        <div data-question hidden>
+          <p class="mb-2 font-bold" data-counter></p>
+          <progress class="mb-5 w-full accent-primary" value="0" max="5" aria-label={copy.question}></progress>
+          <h2 class="mb-5 text-2xl font-bold" tabindex="-1" data-prompt></h2>
+          <div class="grid gap-3" data-options></div>
+        </div>
+        <div data-result hidden>
+          <p class="mb-2 font-semibold">{copy.result}</p>
+          <h2 class="mb-3 text-3xl font-bold" tabindex="-1" data-result-title></h2>
+          <p class="mb-4 font-semibold" data-quote></p>
+          <p class="mb-5 leading-relaxed" data-description></p>
+          <div class="mb-6 rounded-2xl bg-background p-4">
+            <h3 class="mb-2 font-bold">{copy.prompt}</h3>
+            <p data-tip></p>
+          </div>
+          <h3 class="mb-2 text-xl font-bold">{copy.followUp}</h3>
+          <p class="mb-4">{copy.followUpText}</p>
+          <a class="quiz-action mb-4" href={`https://wa.me/972544580285?text=${encodeURIComponent(copy.message)}`} target="_blank" rel="noopener">{copy.contact}</a>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" data-share class="quiz-option">{copy.share}</button>
+            <button type="button" data-retry class="quiz-option">{copy.retry}</button>
+          </div>
+          <p data-status role="status" class="mt-2"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .quiz-action { display:inline-flex; align-items:center; min-height:44px; padding:.65rem 1.2rem; border-radius:999px; background:#153d45; color:white; font-weight:700; }
+  .quiz-option, [data-options] :global(button) { min-height:44px; border:1px solid #153d4540; border-radius:.8rem; padding:.65rem 1rem; text-align:start; }
+  .quiz-option:hover, [data-options] :global(button:hover) { background:#f5efe3; }
+</style>
+<script>
+  import type { localizedQuiz } from '../lib/parentTypeQuiz'
+
+  const root = document.querySelector<HTMLElement>('#parent-type-quiz')
+  if (root?.dataset.copy) {
+    const copy: ReturnType<typeof localizedQuiz> = JSON.parse(root.dataset.copy)
+    const intro = root.querySelector<HTMLElement>('[data-intro]')!
+    const question = root.querySelector<HTMLElement>('[data-question]')!
+    const progress = root.querySelector<HTMLProgressElement>('progress')!
+    const prompt = root.querySelector<HTMLElement>('[data-prompt]')!
+    const options = root.querySelector<HTMLElement>('[data-options]')!
+    const result = root.querySelector<HTMLElement>('[data-result]')!
+    const title = root.querySelector<HTMLElement>('[data-result-title]')!
+    const status = root.querySelector<HTMLElement>('[data-status]')!
+    const start = root.querySelector<HTMLButtonElement>('[data-start]')!
+    let scores: number[]
+    let index: number
+    let resultText: string
+
+    function showQuestion() {
+      const scene = copy.questions[index]
+      root!.querySelector<HTMLElement>('[data-counter]')!.textContent =
+        `${copy.question} ${index + 1} ${copy.of} ${copy.questions.length}`
+      progress.value = index
+      prompt.textContent = scene.text
+      options.replaceChildren(...scene.options.map(({label, profile}) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = label
+        button.addEventListener('click', () => answer(profile))
+        return button
+      }))
+      prompt.focus()
+    }
+
+    function answer(profile: number) {
+      scores[profile]++
+      index++
+      if (index < copy.questions.length) {
+        showQuestion()
+        return
+      }
+      progress.value = copy.questions.length
+      const highestScore = Math.max(...scores)
+      const winner = scores[profile] === highestScore ? profile : scores.indexOf(highestScore)
+      const outcome = copy.profiles[winner]
+      title.textContent = `${outcome.emoji} ${outcome.title}`
+      root!.querySelector<HTMLElement>('[data-quote]')!.textContent = outcome.quote
+      root!.querySelector<HTMLElement>('[data-description]')!.textContent = outcome.description
+      root!.querySelector<HTMLElement>('[data-tip]')!.textContent = outcome.tip
+      resultText = `${copy.shared}: ${outcome.title}\n${new URL(root!.dataset.guide!, location.origin).href}`
+      question.hidden = true
+      result.hidden = false
+      title.focus()
+    }
+
+    start.addEventListener('click', () => {
+      scores = copy.profiles.map(() => 0)
+      index = 0
+      intro.hidden = true
+      question.hidden = false
+      showQuestion()
+    })
+    root.querySelector('[data-retry]')!.addEventListener('click', () => {
+      result.hidden = true
+      intro.hidden = false
+      status.textContent = ''
+      start.focus()
+    })
+    root.querySelector('[data-share]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(resultText)
+        status.textContent = copy.copied
+      } catch {
+        status.textContent = copy.copyError
+      }
+    })
+  }
+</script>
