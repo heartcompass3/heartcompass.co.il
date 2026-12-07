@@ -36,7 +36,16 @@ const schema = [{
   isPartOf:{'@type':'CollectionPage',url:`${site.siteUrl}${hubPath}`},
   author:{'@type':'Person',name:en ? 'Yossi Medalsi' : 'יוסי מדלסי',url:`${site.siteUrl}${en ? '/en' : ''}/about`},
   ...(unique.length ? {mainEntity:{'@type':'ItemList',numberOfItems:unique.length,itemListElement:unique.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:`${site.siteUrl}${en ? '/en' : ''}/articles/${typeof a.slug === 'string' ? a.slug : a.slug.current}`}))}} : {}),
-}]
+},
+...(page.specialty?.faq?.length ? [{
+  '@context':'https://schema.org',
+  '@type':'FAQPage',
+  mainEntity:page.specialty.faq.map((item: { question: string; answer: string }) => ({
+    '@type':'Question',
+    name:item.question,
+    acceptedAnswer:{'@type':'Answer', text:item.answer},
+  })),
+}] : [])]
 ---
 <BaseLayout language={language} languageLinks={languageLinks} title={page.seo?.title || page.title} description={page.seo?.description || page.excerpt} canonical={canonical} schema={schema}>
   <section class="py-16 md:py-24 bg-background" dir={en ? 'ltr' : 'rtl'}>
