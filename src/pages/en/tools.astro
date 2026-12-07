@@ -4,7 +4,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import LanguageLink from '../../components/LanguageLink.astro'
 import PortableText from '../../components/PortableText.astro'
 import { libraryIntroSections } from '../../lib/knowledgeLibrary.mjs'
-import { sanity } from '../../lib/sanity'
+import { sanity, urlFor } from '../../lib/sanity'
 import { quizGuide } from '../../lib/parentTypeQuiz'
 import site from '../../content/pages/site.json'
 
@@ -14,13 +14,16 @@ const client = previewToken
   : sanity
 const page = await client.fetch(`*[_type == "page" && _id == "en-tools-page"][0]{
   title, excerpt, body, aiCitation, aiContext, painTags, contentUpdatedAt,
-  seo{title, description, noindex, ogImage{alt, asset->{url}}}
+  seo{title, description, canonical, noindex, ogImage{alt, crop, hotspot, asset}}
 }`)
 const title = page?.title || 'Tools & Guides'
 const description = page?.seo?.description || page?.excerpt ||
   'Practical tools from Heart Compass. Try Parenting Pause to find a next step when a conversation with your teen heats up.'
 const sections = libraryIntroSections(page?.body ?? [])
-const canonical = new URL('/en/tools', site.siteUrl).href
+const canonical = page?.seo?.canonical || new URL('/en/tools', site.siteUrl).href
+const shareImage = page?.seo?.ogImage?.asset
+  ? urlFor(page.seo.ogImage).width(1200).height(630).fit('crop').format('jpg').quality(82).url()
+  : undefined
 const languageLinks = [
   { language: 'he', href: new URL('/tools', site.siteUrl).href },
   { language: 'en', href: canonical },
@@ -40,7 +43,7 @@ const schema = page ? [{
   dateModified: page.contentUpdatedAt,
 }] : []
 ---
-<BaseLayout language="en" title={page?.seo?.title || `${title} | Heart Compass`} description={description} canonical={canonical} languageLinks={languageLinks} noindex={page?.seo?.noindex} schema={schema} ogImage={page?.seo?.ogImage?.asset?.url} ogImageAlt={page?.seo?.ogImage?.alt}>
+<BaseLayout language="en" title={page?.seo?.title || `${title} | Heart Compass`} description={description} canonical={canonical} languageLinks={languageLinks} noindex={page?.seo?.noindex} schema={schema} ogImage={shareImage} ogImageAlt={page?.seo?.ogImage?.alt}>
   <section class="py-16 md:py-24 bg-background min-h-screen">
     <div class="mx-auto max-w-3xl px-6">
       <Breadcrumbs language="en" items={[{ name: title, href: canonical }]} />
