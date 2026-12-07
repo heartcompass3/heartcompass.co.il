@@ -304,7 +304,7 @@ mergedSchema = mergedSchema.map((item) =>
     <main id="main-content">
       <slot />
     </main>
-    {language === 'en' ? <EnglishSiteFooter /> : <div lang="he" dir="rtl"><Footer settings={resolvedSiteSettings} /></div>}
+    {language === 'en' ? <EnglishSiteFooter settings={resolvedSiteSettings} /> : <div lang="he" dir="rtl"><Footer settings={resolvedSiteSettings} /></div>}
     <WhatsAppFloat settings={resolvedSiteSettings} language={language} />
     <BackToTop language={language} />
     <CookieBanner language={language} />

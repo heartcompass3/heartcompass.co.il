@@ -2,10 +2,14 @@
 import NewsletterForm from './NewsletterForm.astro'
 import site from '../content/pages/site.json'
 import { buildWhatsAppHref } from '../lib/whatsapp'
+import { resolveSocials, SOCIAL_ICONS } from '../lib/socials'
+
+const { settings = null } = Astro.props
 const contact = buildWhatsAppHref(site.whatsAppPhone, 'Hi Yossi, I would like to talk about emotional coaching with Heart Compass.')
+const socials = resolveSocials(settings?.socials, 'en')
 ---
 <footer class="bg-[#0f172a] text-white mt-24" lang="en" dir="ltr">
-  <div class="max-w-7xl mx-auto px-6 py-14">
+  <div class="max-w-7xl mx-auto px-6 pt-14 pb-20 md:pb-14">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
       <div>
         <h2 class="text-2xl font-bold mb-4">Heart Compass</h2>
@@ -29,6 +33,21 @@ const contact = buildWhatsAppHref(site.whatsAppPhone, 'Hi Yossi, I would like to
         <h2 class="text-xl font-bold mb-4">Start with what matters to you</h2>
         <a href={contact} class="inline-flex rounded-2xl bg-accent px-6 py-3 font-bold text-primary">Talk to Yossi on WhatsApp</a>
         <a href="mailto:yossi@heartcompass.co.il" class="mt-5 block text-white/75 hover:underline">yossi@heartcompass.co.il</a>
+        <div class="mt-6">
+          <h3 class="text-sm font-semibold text-white/80 mb-3">Follow</h3>
+          <div class="flex flex-wrap gap-3">
+            {socials.map((s) => (
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 transition flex items-center justify-center"
+                set:html={SOCIAL_ICONS[s.icon] || ''}
+              />
+            ))}
+          </div>
+        </div>
       </div>
       <NewsletterForm language="en" />
     </div>

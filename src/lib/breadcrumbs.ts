@@ -7,14 +7,15 @@ export function buildBreadcrumbListSchema(params: {
   siteUrl: string
   brandName: string
   crumbs: BreadcrumbItem[]
+  homeUrl?: string
 }) {
-  const { siteUrl, brandName, crumbs } = params
+  const { siteUrl, brandName, crumbs, homeUrl = `${siteUrl}/` } = params
 
   const home = {
     '@type': 'ListItem',
     position: 1,
     name: brandName,
-    item: `${siteUrl}/`,
+    item: homeUrl,
   }
 
   const rest = (Array.isArray(crumbs) ? crumbs : []).map((c, idx) => ({

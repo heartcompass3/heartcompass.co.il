@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import site from '../../content/pages/site.json'
+import { buildWhatsAppHref } from '../../lib/whatsapp'
+
+const waHref = buildWhatsAppHref(
+  site.whatsAppPhone,
+  'Hi Yossi, I just submitted the inquiry form on Heart Compass and would like to arrange an introductory chat.'
+)
+---
+
+<BaseLayout
+  title="Inquiry Received | Heart Compass"
+  description="Your coaching inquiry has been received by Heart Compass. Yossi Medalsi will get back to you shortly."
+  language="en"
+  noIndex={true}
+>
+  <section class="max-w-2xl mx-auto px-6 py-20 text-center" lang="en" dir="ltr">
+    <span class="inline-flex items-center gap-2 rounded-full border border-gold-dark/40 bg-white/80 px-4 py-1.5 text-sm font-body font-bold text-gold-dark">
+      Heart Compass · Inquiry Received
+    </span>
+    <h1 class="mt-5 text-3xl sm:text-4xl font-display text-primary font-black">
+      Thank you — your details have been received
+    </h1>
+    <p class="mt-5 text-lg text-foreground/75 font-body leading-relaxed">
+      I will get back to you shortly to hear a bit about what is happening and explore the best next step together.
+    </p>
+    <p class="mt-3 text-base text-foreground/65 font-body">
+      Coaching sessions take place online via Zoom and last 60 minutes.
+    </p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="h-12 px-7 inline-flex items-center justify-center rounded-2xl bg-accent text-primary font-body font-bold shadow hover:opacity-90 transition"
+      >
+        Message Yossi on WhatsApp
+      </a>
+      <a
+        href="/en"
+        class="h-12 px-7 inline-flex items-center justify-center rounded-2xl border border-foreground/15 bg-white font-body font-bold text-primary hover:bg-background transition"
+      >
+        Back to Heart Compass
+      </a>
+    </div>
+  </section>
+</BaseLayout>

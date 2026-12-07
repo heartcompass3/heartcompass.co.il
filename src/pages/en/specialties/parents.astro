@@ -111,9 +111,10 @@ const outcomeCards = guidanceSteps
 
 const breadcrumbSchema = buildBreadcrumbListSchema({
   siteUrl: site.siteUrl,
-  brandName: site.brand,
+  brandName: 'Heart Compass',
+  homeUrl: `${site.siteUrl}/en`,
   crumbs: [
-    { name: 'About Yossi', item: `${site.siteUrl}/en/about` },
+    { name: 'Coaching', item: `${site.siteUrl}/en#coaching` },
     { name: 'Parent Coaching', item: canonical },
   ],
 })
@@ -172,7 +173,7 @@ if (faqSchema) {
   <section class="animate-fade-in py-24 bg-background min-h-screen" dir="ltr" lang="en">
     <div class="max-w-4xl mx-auto px-6">
       <div class="mb-6 flex items-center justify-between gap-4">
-        <Breadcrumbs language="en" withSchema={false} items={[{ name: 'About Yossi', href: '/en/about' }, { name: 'Parent Coaching' }]} />
+        <Breadcrumbs language="en" withSchema={false} items={[{ name: 'Coaching', href: '/en#coaching' }, { name: 'Parent Coaching' }]} />
         <LanguageLink href="https://www.heartcompass.co.il/specialties/parents" language="he" />
       </div>
       <header class="mb-10 text-center">

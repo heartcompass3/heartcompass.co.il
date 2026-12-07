@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import site from '../content/pages/site.json'
+import { buildWhatsAppHref } from '../lib/whatsapp'
+
+const waHref = buildWhatsAppHref(
+  site.whatsAppPhone,
+  'היי יוסי, השארתי כרגע פרטים בטופס באתר ואשמח לתאם שיחת היכרות.'
+)
+---
+
+<BaseLayout
+  title="הפנייה התקבלה | מצפן הלב"
+  description="פרטי הפנייה שלך התקבלו במצפן הלב. יוסי מדלסי יחזור אליך בהקדם."
+  language="he"
+  noIndex={true}
+>
+  <section class="max-w-2xl mx-auto px-6 py-20 text-center">
+    <span class="inline-flex items-center gap-2 rounded-full border border-gold-dark/40 bg-white/80 px-4 py-1.5 text-sm font-body font-bold text-gold-dark">
+      מצפן הלב · פנייתך התקבלה
+    </span>
+    <h1 class="mt-5 text-3xl sm:text-4xl font-display text-primary font-black">
+      תודה, הפרטים שלך התקבלו בהצלחה
+    </h1>
+    <p class="mt-5 text-lg text-foreground/75 font-body leading-relaxed">
+      אחזור אליך בהקדם כדי לשמוע בקצרה מה קורה ולהבין יחד איך הכי נכון להתחיל.
+    </p>
+    <p class="mt-3 text-base text-foreground/65 font-body">
+      מפגשי האימון עם יוסי מדלסי מתקיימים אונליין בזום ונמשכים 60 דקות.
+    </p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="h-12 px-7 inline-flex items-center justify-center rounded-2xl bg-accent text-primary font-body font-bold shadow hover:opacity-90 transition"
+      >
+        אפשר גם לכתוב לי ישירות בוואטסאפ
+      </a>
+      <a
+        href="/"
+        class="h-12 px-7 inline-flex items-center justify-center rounded-2xl border border-foreground/15 bg-white font-body font-bold text-primary hover:bg-background transition"
+      >
+        חזרה לדף הבית
+      </a>
+    </div>
+  </section>
+</BaseLayout>

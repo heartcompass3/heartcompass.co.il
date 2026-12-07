@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PortableText from '../components/PortableText.astro'
 import { urlFor } from '../lib/sanity'
+import ContactInquiryForm from './ContactInquiryForm.astro'
 import LanguageLink from './LanguageLink.astro'
 import { buildWhatsAppHref } from '../lib/whatsapp'
 import site from '../content/pages/site.json'
@@ -56,10 +57,17 @@ const primaryCtaHrefWithMessage = primaryCtaHref?.includes('wa.me')
 const secondaryCtaHref = hero.secondaryCtaHref || (isEn ? '/en/about' : '/about')
 const secondaryCtaLabel = hero.secondaryCtaText || (isEn ? 'Meet Yossi' : 'נעים להכיר, יוסי')
 
-// H1 (צהוב, יחיד בדף)
-const H1 =
-  home.h1 ||
-  (isEn ? 'Emotional coaching for teens, parents, couples and adults' : 'תהליך אימון וליווי רגשי עמוק לשחרור דפוסים ואמונות מגבילות מהשורש לבני נוער, הורים, זוגות ותהליכי עומק אישיים')
+// H1 — כותרת ראשית ממוקדת תועלת וקהל (עוקפת כותרות ישנות מסאניטי אם טרם עודכנו)
+const LEGACY_H1 = new Set([
+  'אימון רגשי לנוער ולמבוגרים, הדרכת הורים ואימון זוגי',
+  'Emotional coaching for teens, parents, couples and adults',
+])
+const DEFAULT_H1 = isEn
+  ? 'Bring Calm Back Home and Confidence to Your Choices — Online Emotional Coaching for Teens, Parents & Couples'
+  : 'להחזיר את השקט הביתה ואת הביטחון לעצמכם – אימון רגשי לנוער, הורים וזוגות בשיטת מ.ס.ע'
+const rawH1 = typeof home.h1 === 'string' ? home.h1.trim() : ''
+const H1 = rawH1 && !LEGACY_H1.has(rawH1) ? rawH1 : DEFAULT_H1
+const heroTagline = [heroTitle1, heroTitle2, heroTitle3].filter(Boolean).join(' ').trim()
 
 // פסקת גשר – Rich קודם, ואם אין אז טקסט
 const bridgeRich = home.introParagraphRich
@@ -147,34 +155,33 @@ const brandDeep = '#295157'
 >
   <!-- HERO -->
   <section class="relative overflow-hidden">
-    <div class="container mx-auto px-6 py-16 md:py-24">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+    <div class="container mx-auto px-6 pt-3 pb-8 md:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
         <!-- טקסט -->
         <div class:list={["text-center order-1", isEn ? "lg:text-left" : "lg:text-right"]}>
-          <div class="mb-4"><LanguageLink href={isEn ? `${site.siteUrl}/` : `${site.siteUrl}/en`} language={isEn ? "he" : "en"} /></div>
+          <div class="mb-2"><LanguageLink href={isEn ? `${site.siteUrl}/` : `${site.siteUrl}/en`} language={isEn ? "he" : "en"} /></div>
           {heroBadge && (
-            <span class="inline-flex items-center gap-2 rounded-full border border-gold-dark/40 bg-white/80 px-4 py-2 text-sm font-body font-bold text-gold-dark">
+            <span class="inline-flex items-center gap-2 rounded-full border border-gold-dark/40 bg-white/80 px-3 py-1 text-xs sm:text-sm font-body font-bold text-gold-dark">
               <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>
               {heroBadge}
             </span>
           )}
 
-          <!-- הכותרת העיצובית (לא H1) -->
-          <div
-            class:list={["mt-7 leading-[1.05] font-black font-display tracking-tight", isEn ? "text-5xl md:text-6xl lg:text-6xl" : "text-6xl md:text-7xl lg:text-8xl"]}
+          {heroTagline && (
+            <p class="mt-2 text-sm sm:text-lg font-display font-bold text-gold-dark tracking-tight">
+              {heroTagline}
+            </p>
+          )}
+
+          <!-- H1 יחיד, כותרת מרכזית בולטת מעל הקיפול -->
+          <h1
+            class="mt-1.5 text-[1.35rem] sm:text-4xl lg:text-[2.45rem] font-black font-display leading-[1.18] tracking-tight"
             style={`color:${brandDeep}`}
           >
-            <div>{heroTitle1}</div>
-            <div>{heroTitle2}</div>
-            <div>{heroTitle3}</div>
-          </div>
-
-          <!-- H1 יחיד, צהוב, ואין שורה מעליו -->
-          <h1 class="mt-7 text-2xl md:text-3xl lg:text-4xl font-black font-display text-gold-dark">
             {H1}
           </h1>
 
-          <div class:list={["mt-6 max-w-xl mx-auto text-foreground/70 font-body leading-relaxed", isEn ? "lg:ml-0 lg:mr-auto" : "lg:mr-0 lg:ml-auto"]}>
+          <div class:list={["mt-2.5 sm:mt-3 max-w-xl mx-auto text-sm sm:text-base text-foreground/75 font-body leading-snug sm:leading-relaxed", isEn ? "lg:ml-0 lg:mr-auto" : "lg:mr-0 lg:ml-auto"]}>
             {bridgeRich ? (
               <div class="portabletext">
                 <PortableText value={bridgeRich} language={language} />
@@ -184,23 +191,23 @@ const brandDeep = '#295157'
             )}
           </div>
 
-          <p class="mt-4 font-semibold text-primary">{isEn ? '60-minute coaching sessions, online via Zoom.' : 'מפגשי אימון של 60 דקות, אונליין בזום.'}</p>
+          <p class="mt-2.5 text-sm sm:text-base font-semibold text-primary">{isEn ? '60-minute coaching sessions, online via Zoom.' : 'מפגשי אימון של 60 דקות, אונליין בזום.'}</p>
 
-          <!-- כפתורים בדסקטופ -->
-          <div class="mt-10 hidden lg:flex gap-6 justify-center">
+          <!-- כפתורי הנעה לפעולה (מעל הקיפול בדסקטופ ובמובייל) -->
+          <div class:list={["mt-4 sm:mt-6 flex flex-col sm:flex-row gap-2.5 lg:gap-4 justify-center", isEn ? "lg:justify-start" : "lg:justify-start"]} data-hero-cta>
             {primaryCtaHref && (
               <a
                 href={primaryCtaHrefWithMessage}
                 data-track-event={/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(primaryCtaHrefWithMessage) ? "whatsapp_click" : "service_cta"}
                 data-track-label={`home_hero_${language}`}
-                class="h-14 min-w-[240px] inline-flex items-center justify-center rounded-2xl bg-accent px-10 font-body font-bold text-primary shadow hover:opacity-90 transition"
+                class="h-11 sm:h-14 inline-flex items-center justify-center rounded-2xl bg-accent px-5 sm:px-8 text-sm sm:text-base font-body font-bold text-primary shadow hover:opacity-90 transition text-center"
               >
                 {primaryCtaLabel}
               </a>
             )}
             <a
               href={secondaryCtaHref}
-              class="h-14 min-w-[240px] inline-flex items-center justify-center rounded-2xl border border-foreground/10 bg-white/70 px-10 font-body font-bold"
+              class="h-11 sm:h-14 inline-flex items-center justify-center rounded-2xl border border-foreground/15 bg-white/80 px-5 sm:px-8 text-sm sm:text-base font-body font-bold hover:bg-white transition text-center"
               style={`color:${brandDeep}`}
             >
               {secondaryCtaLabel}
@@ -209,9 +216,9 @@ const brandDeep = '#295157'
         </div>
 
         <!-- תמונה -->
-        <div class="order-2 lg:-translate-y-5 lg:scale-[1.06] transition-transform duration-500">
-          <div class="rounded-[36px] border border-accent/20 bg-white/40 p-3">
-            <div class="rounded-[28px] overflow-hidden bg-white">
+        <div class="order-2 transition-transform duration-500">
+          <div class="rounded-[32px] border border-accent/20 bg-white/40 p-2.5 sm:p-3">
+            <div class="rounded-[24px] overflow-hidden bg-white">
               <img
                 src={heroImg}
                 srcset={heroSrcset}
@@ -222,30 +229,9 @@ const brandDeep = '#295157'
                 fetchpriority="high"
                 loading="eager"
                 decoding="async"
-                class="w-full h-auto object-cover max-h-[520px] md:max-h-none"
+                class="w-full h-auto object-cover object-top max-h-[380px] lg:max-h-[520px]"
               />
             </div>
-          </div>
-
-          <!-- כפתורים במובייל -->
-          <div class="mt-6 flex flex-col gap-4 lg:hidden">
-            {primaryCtaHref && (
-              <a
-                href={primaryCtaHrefWithMessage}
-                data-track-event={/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(primaryCtaHrefWithMessage) ? "whatsapp_click" : "service_cta"}
-                data-track-label={`home_hero_${language}`}
-                class="h-14 inline-flex items-center justify-center rounded-2xl bg-accent px-8 font-body font-bold text-primary shadow hover:opacity-90 transition"
-              >
-                {primaryCtaLabel}
-              </a>
-            )}
-            <a
-              href={secondaryCtaHref}
-              class="h-14 inline-flex items-center justify-center rounded-2xl border border-foreground/10 bg-white/70 px-8 font-body font-bold"
-              style={`color:${brandDeep}`}
-            >
-              {secondaryCtaLabel}
-            </a>
           </div>
         </div>
       </div>
@@ -357,7 +343,7 @@ const brandDeep = '#295157'
   </section>
 
   {bottomCtaText && bottomCtaHref && (
-    <section class="container mx-auto px-6 pb-24 text-center">
+    <section class="container mx-auto px-6 pb-12 text-center">
       <a
         href={bottomCtaHref}
         data-track-event={/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(bottomCtaHref) ? "whatsapp_click" : "service_cta"}
@@ -368,6 +354,10 @@ const brandDeep = '#295157'
       </a>
     </section>
   )}
+
+  <section class="container mx-auto px-6 pb-12">
+    <ContactInquiryForm language={language} source="home" />
+  </section>
 </BaseLayout>
 
 <style>

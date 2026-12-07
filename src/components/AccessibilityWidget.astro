@@ -22,7 +22,7 @@ const t = (en: string, he: string) => isEn ? en : he
   })()
 </script>
 
-<div class="a11y-root" lang={language} dir={isEn ? 'ltr' : 'rtl'}>
+<div class:list={['a11y-root', { 'a11y-root--en': isEn }]} lang={language} dir={isEn ? 'ltr' : 'rtl'}>
   <button
     type="button"
     class="a11y-toggle"
@@ -94,8 +94,9 @@ const t = (en: string, he: string) => isEn ? en : he
     scroll-behavior: auto !important;
   }
 
-  /* לשונית בצד שמאל, באמצע הגובה — מיקום מוכר ולא מתנגש עם בועת הוואטסאפ או באנר העוגיות */
-  .a11y-root { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 1000; }
+  /* לשונית נגישות: בעברית בצד שמאל, באנגלית בצד ימין; מתחת לתפריט המובייל (z-index 1000) */
+  .a11y-root { position: fixed; left: 0; top: auto; bottom: 6.25rem; z-index: 160; }
+  .a11y-root--en { left: auto; right: 0; }
 
   .a11y-toggle {
     width: 2.75rem; height: 3.25rem;
@@ -104,17 +105,45 @@ const t = (en: string, he: string) => isEn ? en : he
     box-shadow: 2px 2px 12px rgba(0,0,0,.25);
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
+  .a11y-root--en .a11y-toggle {
+    border-radius: 12px 0 0 12px;
+    border: 2px solid #fff; border-right: none;
+    box-shadow: -2px 2px 12px rgba(0,0,0,.25);
+  }
   .a11y-toggle:hover { background: #16414f; }
   .a11y-toggle:focus-visible { outline: 3px solid #D4AF37; outline-offset: 2px; }
 
   .a11y-panel {
-    position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+    position: absolute; left: calc(100% + 8px); bottom: 0;
     width: 260px; max-width: calc(100vw - 4rem);
     max-height: calc(100vh - 2rem); overflow-y: auto;
     background: #fff; color: #0f2c36;
     border: 1px solid rgba(15,44,54,.15); border-radius: 1rem;
     box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 1rem;
     font-family: 'Assistant', sans-serif; text-align: start; direction: inherit;
+  }
+  .a11y-root--en .a11y-panel {
+    left: auto;
+    right: calc(100% + 8px);
+  }
+  @media (max-width: 767px) {
+    /* במובייל: לשונית הנגישות ממוקמת בפינה התחתונה הנגדית לוואטסאפ כדי להישאר מתחת לכפתורי ה-Hero */
+    .a11y-root { left: auto; right: 0; bottom: 0.75rem; }
+    .a11y-root .a11y-toggle {
+      width: 2.35rem; height: 2.65rem; opacity: .94;
+      border-radius: 12px 0 0 12px; border: 2px solid #fff; border-right: none;
+      box-shadow: -2px 2px 12px rgba(0,0,0,.25);
+    }
+    .a11y-root .a11y-panel { left: auto; right: calc(100% + 8px); }
+
+    .a11y-root--en { right: auto; left: 0; }
+    .a11y-root--en .a11y-toggle {
+      border-radius: 0 12px 12px 0; border: 2px solid #fff; border-left: none;
+      box-shadow: 2px 2px 12px rgba(0,0,0,.25);
+    }
+    .a11y-root--en .a11y-panel { right: auto; left: calc(100% + 8px); }
+
+    .a11y-toggle svg { width: 1.35rem; height: 1.35rem; }
   }
   .a11y-panel.hidden { display: none; }
 

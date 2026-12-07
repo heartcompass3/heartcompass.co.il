@@ -8,12 +8,14 @@ export const prerender = false
 
 const RESEND_API_KEY = import.meta.env.RESEND_API_KEY
 const RESEND_AUDIENCE_ID = import.meta.env.RESEND_AUDIENCE_ID
+const RESEND_AUDIENCE_ID_EN = import.meta.env.RESEND_AUDIENCE_ID_EN
 // כתובת ברירת המחדל של Resend — עובדת מיידית בלי אימות דומיין.
 // כשהדומיין heartcompass.co.il יאומת, אפשר לעדכן RESEND_FROM ב-Vercel ל-leads@heartcompass.co.il.
 const RESEND_FROM = import.meta.env.RESEND_FROM || 'מצפן הלב <onboarding@resend.dev>'
 // בלי דומיין מאומת ב-Resend, אפשר לשלוח רק לכתובת שאיתה נרשם החשבון.
-// אחרי אימות heartcompass.co.il אפשר להגדיר LEAD_NOTIFY_EMAIL ב-Vercel לכל כתובת רצויה.
+// אחרי אימות heartcompass.co.il אפשר להגדיר LEAD_NOTIFY_EMAIL / LEAD_NOTIFY_EMAIL_EN ב-Vercel.
 const NOTIFY_EMAIL = import.meta.env.LEAD_NOTIFY_EMAIL || 'heartcompass3@gmail.com'
+const NOTIFY_EMAIL_EN = import.meta.env.LEAD_NOTIFY_EMAIL_EN || NOTIFY_EMAIL
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
@@ -43,6 +45,10 @@ const FIELD_LABELS: Record<string, string> = {
   name: 'שם מלא',
   phone: 'טלפון / וואטסאפ',
   email: 'כתובת מייל',
+  contact: 'טלפון או אימייל',
+  topic: 'תחום פנייה',
+  source: 'מיקום הטופס',
+  form_type: 'סוג טופס',
   group_interest: 'מעוניין/ת בקבוצת הורים / סדנה',
   tool_category: 'סוג כלי',
   consent: 'אישור תכנים ועדכונים במייל ובוואטסאפ',
@@ -50,7 +56,9 @@ const FIELD_LABELS: Record<string, string> = {
   language: 'שפה מועדפת',
 }
 
-async function sendNotification(fields: Record<string, string>) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+async function sendNotification(fields: Record<string, string>, language: Language) {
   const rows = Object.entries(fields)
     .filter(([k]) => !['_next', '_subject', 'debug'].includes(k))
     .map(([k, v]) => {
@@ -60,12 +68,19 @@ async function sendNotification(fields: Record<string, string>) {
     })
     .join('')
 
+  const notifyTo = language === 'en' ? NOTIFY_EMAIL_EN : NOTIFY_EMAIL
+  const replyTo = fields.email || (EMAIL_PATTERN.test(fields.contact || '') ? fields.contact.trim() : undefined)
+  const langTag = language === 'en' ? '[EN]' : '[HE]'
+  const defaultSubject = fields.form_type === 'contact_inquiry'
+    ? `${langTag} פנייה חדשה ליצירת קשר — מצפן הלב`
+    : `${langTag} ליד חדש מהאתר מצפן הלב`
+
   const payload = JSON.stringify({
     from: RESEND_FROM,
-    to: [NOTIFY_EMAIL],
-    subject: fields._subject || 'ליד חדש מהאתר מצפן הלב',
-    html: `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif"><div dir="rtl" style="max-width:540px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid #e2e8f0"><h2 style="margin-top:0;color:#0f2c36;border-bottom:2px solid #0f2c36;padding-bottom:12px">ליד חדש התקבל במצפן הלב</h2><table style="width:100%;border-collapse:collapse;font-size:15px">${rows}</table></div></body></html>`,
-    reply_to: fields.email || undefined,
+    to: [notifyTo],
+    subject: fields._subject || defaultSubject,
+    html: `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif"><div dir="rtl" style="max-width:540px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid #e2e8f0"><h2 style="margin-top:0;color:#0f2c36;border-bottom:2px solid #0f2c36;padding-bottom:12px">ליד חדש התקבל במצפן הלב (${escapeHtml(language.toUpperCase())})</h2><table style="width:100%;border-collapse:collapse;font-size:15px">${rows}</table></div></body></html>`,
+    reply_to: replyTo,
   })
 
   // עד 3 ניסיונות: כשל רגעי של Resend (רשת/5xx/429) לא מפיל ליד
@@ -98,7 +113,8 @@ async function sendNotification(fields: Record<string, string>) {
 // מזהה הרשימה: אם לא הוגדר ב-Vercel, מתגלה אוטומטית מהחשבון (הרשימה הראשונה) ונשמר בזיכרון
 let discoveredAudienceId: string | null = null
 
-async function getAudienceId(): Promise<string | null> {
+async function getAudienceId(language: Language): Promise<string | null> {
+  if (language === 'en' && RESEND_AUDIENCE_ID_EN) return RESEND_AUDIENCE_ID_EN
   if (RESEND_AUDIENCE_ID) return RESEND_AUDIENCE_ID
   if (discoveredAudienceId) return discoveredAudienceId
   try {
@@ -115,7 +131,7 @@ async function getAudienceId(): Promise<string | null> {
 }
 
 async function addToAudience(name: string, email: string, language: Language) {
-  const audienceId = await getAudienceId()
+  const audienceId = await getAudienceId(language)
   if (!audienceId) {
     console.error('audience-not-found: contact not added', email)
     return false
@@ -168,9 +184,36 @@ export const POST: APIRoute = async ({ request }) => {
 
   const name = fields.name?.trim()
   const email = fields.email?.trim()
-  const requestedNext = fields._next || (language === 'en' ? '/en/thank-you' : '/')
+  const contact = fields.contact?.trim()
+  const phone = fields.phone?.trim()
+  const isContactInquiry = fields.form_type === 'contact_inquiry'
+  const fallbackNext = isContactInquiry
+    ? (language === 'en' ? '/en/contact-thank-you' : '/contact-thank-you')
+    : (language === 'en' ? '/en/thank-you' : '/')
+  const requestedNext = fields._next || fallbackNext
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !/[\\\r\n]/.test(requestedNext)
-    ? requestedNext : (language === 'en' ? '/en/thank-you' : '/')
+    ? requestedNext : fallbackNext
+
+  if (isContactInquiry) {
+    const contactValue = contact || email || phone || ''
+    if (!name || !contactValue) {
+      return fail('Please enter your name and a phone number or email address.', 'חסרים שם או פרטי קשר (טלפון / מייל) בטופס.', 400)
+    }
+    if (!fields.topic?.trim()) {
+      return fail('Please choose a coaching area.', 'אנא בחרו תחום פנייה.', 400)
+    }
+    if (fields.privacy_ack !== 'yes') {
+      return fail('Please confirm the Privacy Policy to submit your inquiry.', 'כדי לשלוח את הפנייה, אנא אשרו את מדיניות הפרטיות.', 400)
+    }
+
+    const notified = await sendNotification(fields, language)
+    if (!notified.ok) {
+      return fail('We could not send your inquiry. Please try again or contact Yossi on WhatsApp.', 'לא הצלחנו לשלוח את הפנייה כרגע. נסה שוב או כתוב לנו בוואטסאפ.', 502)
+    }
+
+    const location = next !== requestedNext || next.includes('#') ? next : `${next}#hc-contact-submitted`
+    return new Response(null, { status: 302, headers: { Location: location } })
+  }
 
   if (!name || !email) {
     return fail('Please enter your name and email address.', 'חסרים שם או מייל בטופס.', 400)
@@ -182,7 +225,7 @@ export const POST: APIRoute = async ({ request }) => {
     return fail('To continue, return to the form and tick the box to agree to receive the newsletter and email updates.', 'כדי להמשיך, חזרו לטופס וסמנו את האישור לקבלת תכנים ועדכונים.', 400)
   }
 
-  const notified = await sendNotification(fields)
+  const notified = await sendNotification(fields, language)
 
   if (!notified.ok) {
     return fail('We could not send your registration. Please try again or contact Yossi on WhatsApp.', 'לא הצלחנו לשלוח את הפנייה כרגע. נסה שוב או כתוב לנו בוואטסאפ.', 502)

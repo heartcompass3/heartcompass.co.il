@@ -104,3 +104,64 @@ test('a rejected notification does not falsely complete registration', async () 
   assert.equal(response.headers.get('location'), null)
   assert.equal(calls.length, 1)
 })
+
+test('contact inquiry submits with phone/email + topic + privacy_ack without subscribing to newsletter', async () => {
+  const { response, calls } = await submit(
+    {
+      form_type: 'contact_inquiry',
+      email: '',
+      contact: '054-4580285',
+      topic: 'הדרכת הורים למתבגרים',
+      privacy_ack: 'yes',
+      language: 'he',
+      _next: '/contact-thank-you',
+    },
+    () => Response.json({ id: 'test-id' }),
+  )
+  assert.equal(response.status, 302)
+  assert.equal(response.headers.get('location'), '/contact-thank-you#hc-contact-submitted')
+  assert.deepEqual(calls.map(c => new URL(c.url).pathname), ['/emails'])
+  const emailPayload = JSON.parse(calls[0].options.body)
+  assert.match(emailPayload.html, /054-4580285/)
+  assert.match(emailPayload.html, /הדרכת הורים למתבגרים/)
+  assert.match(emailPayload.html, /HE/)
+})
+
+test('English contact inquiry routes to English notification email and English thank-you page', async () => {
+  const { response, calls } = await submit(
+    {
+      form_type: 'contact_inquiry',
+      email: '',
+      contact: 'parent@example.test',
+      topic: 'Teen emotional coaching',
+      privacy_ack: 'yes',
+      language: 'en',
+      _next: '/en/contact-thank-you',
+    },
+    () => Response.json({ id: 'test-id' }),
+    { LEAD_NOTIFY_EMAIL_EN: 'en-leads@example.test' },
+  )
+  assert.equal(response.status, 302)
+  assert.equal(response.headers.get('location'), '/en/contact-thank-you#hc-contact-submitted')
+  assert.deepEqual(calls.map(c => new URL(c.url).pathname), ['/emails'])
+  const emailPayload = JSON.parse(calls[0].options.body)
+  assert.deepEqual(emailPayload.to, ['en-leads@example.test'])
+  assert.equal(emailPayload.reply_to, 'parent@example.test')
+  assert.match(emailPayload.html, /EN/)
+})
+
+test('contact inquiry without privacy_ack is rejected in the form language', async () => {
+  const { response, calls } = await submit(
+    {
+      form_type: 'contact_inquiry',
+      email: '',
+      contact: 'parent@example.test',
+      topic: 'Teen emotional coaching',
+      language: 'en',
+    },
+    () => { throw new Error('Must not send without privacy_ack') },
+  )
+  assert.equal(response.status, 400)
+  assert.equal(calls.length, 0)
+  assert.match(await response.text(), /lang="en" dir="ltr"/)
+})
