@@ -1,0 +1,7 @@
+---
+import { fetchGuideLanding } from '../../../lib/guideLanding'
+import GuideLanding from '../../../components/GuideLanding.astro'
+const sourceData = await fetchGuideLanding('parent-type-quiz');
+if (!sourceData) return new Response('Not found', { status: 404 });
+---
+<GuideLanding slug="parent-type-quiz" language="en" sourceData={sourceData} />
