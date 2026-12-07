@@ -1,0 +1,335 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from './Breadcrumbs.astro'
+import LanguageLink from './LanguageLink.astro'
+import site from '../content/pages/site.json'
+import insightDomains from '../content/insights-domains.json'
+import { optImg } from '../lib/img'
+
+const { language = 'he', articles = [] } = Astro.props
+const isEn = language === 'en'
+const t = (he: string, en: string) => (isEn ? en : he)
+
+const PAGE_SIZE = 18
+const initialArticles = articles.slice(0, PAGE_SIZE)
+const remainingArticles = articles.slice(PAGE_SIZE)
+
+const title = t(
+  `מאמרים על הורות, מתבגרים, זוגיות ודפוסים רגשיים | ${site.brand}`,
+  'Emotional Coaching Articles for Teens & Parents | Heart Compass'
+)
+const description = t(
+  'מאמרים וכלים מעשיים להורים, בני נוער, זוגות ומבוגרים: פחדים, דפוסים אוטומטיים, חרדה, תקשורת במשפחה ובחירה חדשה בשיטת מ.ס.ע - מצפן הלב.',
+  'Practical articles and guides on teen anxiety, parenting teenagers, couples communication, and releasing recurring emotional patterns with M.S.A.'
+)
+const canonical = `${site.siteUrl}${isEn ? '/en/articles' : '/articles'}`
+const languageLinks = [
+  { language: 'he', href: `${site.siteUrl}/articles` },
+  { language: 'en', href: `${site.siteUrl}/en/articles` },
+]
+
+const articlePrefix = isEn ? '/en/articles/' : '/articles/'
+const insightsPrefix = isEn ? '/en/insights/' : '/insights/'
+const dateLocale = isEn ? 'en-US' : 'he-IL'
+
+const searchIndex = (articles ?? []).map((a: any) => ({
+  slug: a.slug?.current ?? '',
+  title: a.title ?? '',
+  goldLine: a.goldLine ?? '',
+  excerpt: a.excerpt ?? '',
+  tags: [...(a.tags ?? []), ...(a.painTags ?? [])].join(' '),
+}))
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  language={language}
+  languageLinks={languageLinks}
+>
+  <section class="animate-fade-in py-24 bg-background min-h-screen" lang={language} dir={isEn ? 'ltr' : 'rtl'}>
+    <div class="max-w-7xl mx-auto px-6">
+
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <Breadcrumbs language={language} items={[{ name: t('מאמרים', 'Articles') }]} />
+        <LanguageLink href={isEn ? '/articles' : '/en/articles'} language={isEn ? 'he' : 'en'} />
+      </div>
+
+      <header class="mb-10 text-center">
+        <h1 class="text-5xl md:text-6xl font-black text-primary font-display mb-6 drop-shadow-sm">
+          {t('מאמרים', 'Articles')}
+        </h1>
+        <p class="text-xl md:text-2xl text-primary/70 font-body font-medium max-w-3xl mx-auto">
+          {t('תובנות, מחקר וכלים לשחרור דפוסים ולתנועה פנימית קדימה.', 'Insights, research, and practical tools for releasing emotional patterns and moving forward.')}
+        </p>
+      </header>
+
+      <nav aria-label={t('מאמרים לפי קהל', 'Articles by audience')} class="flex flex-wrap justify-center gap-3 mb-10">
+        {insightDomains.map((d) => (
+          <a
+            class="bg-white border border-primary/20 rounded-full px-5 py-3 text-primary font-bold shadow-sm hover:border-accent hover:shadow transition"
+            href={`${insightsPrefix}${d.id}`}
+          >
+            {isEn ? d.nameEn : d.name}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Search bar -->
+      <div class="mb-12 max-w-xl mx-auto relative">
+        <div class="relative">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class:list={['absolute top-1/2 -translate-y-1/2 w-5 h-5 text-primary/40 pointer-events-none', isEn ? 'left-4' : 'right-4']}
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            id="article-search"
+            type="search"
+            placeholder={t('חיפוש מאמר... למשל: חשיבת יתר, הסתגרות, זוגיות', 'Search articles... e.g. teens, parents, couples')}
+            class:list={[
+              'w-full rounded-2xl border border-accent/20 bg-white py-4 font-body text-foreground placeholder:text-primary/35 shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/40 transition',
+              isEn ? 'pl-12 pr-5 text-left' : 'pr-12 pl-5 text-right',
+            ]}
+            autocomplete="off"
+            dir={isEn ? 'ltr' : 'rtl'}
+          />
+        </div>
+        <p id="search-count" class="mt-3 text-sm text-primary/55 font-body text-center hidden">
+          {t('נמצאו ', 'Found ')}<span id="search-count-num" class="font-bold text-accent"></span>{t(' תוצאות', ' results')}
+        </p>
+      </div>
+
+      {(!articles || articles.length === 0) ? (
+        <p class="text-center text-primary/60 font-body text-lg">{t('עדיין לא פורסמו מאמרים.', 'No articles published yet.')}</p>
+      ) : (
+        <>
+          <div id="articles-grid" class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+            {initialArticles.map((a: any) => (
+              <a
+                href={`${articlePrefix}${a.slug?.current}`}
+                data-article
+                class="bg-white rounded-[2.5rem] shadow-lg hover:shadow-2xl transition-all duration-300 border border-foreground/5 flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer group ring-1 ring-black/5 relative"
+              >
+                <div class="h-56 overflow-hidden relative w-full">
+                  <img
+                    src={optImg(a.mainImage?.asset?.url, 600) || '/assets/yossi-hero.jpg'}
+                    alt={a.mainImage?.alt || a.title || t(`מאמר | ${site.brand}`, 'Article | Heart Compass')}
+                    class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {a.publishedAt && (
+                    <div class:list={['absolute top-5 bg-white/95 px-4 py-1.5 text-xs font-bold text-primary rounded-full shadow-md z-20', isEn ? 'left-5' : 'right-5']}>
+                      {new Date(a.publishedAt).toLocaleDateString(dateLocale)}
+                    </div>
+                  )}
+                </div>
+
+                <div class="p-8 sm:p-10 flex-1 flex flex-col text-center items-center w-full">
+                  <h2 class="text-2xl font-black text-primary mb-2 font-display leading-tight group-hover:text-gold-dark transition-colors">
+                    {a.title}
+                  </h2>
+
+                  {a.goldLine && (
+                    <p class="text-accent font-bold tracking-wide mb-4 font-display text-sm">
+                      {a.goldLine}
+                    </p>
+                  )}
+
+                  {a.excerpt && (
+                    <p class="text-primary/70 font-body leading-relaxed mb-8 font-medium line-clamp-3 text-base sm:text-lg">
+                      {a.excerpt}
+                    </p>
+                  )}
+
+                  <div class="mt-auto flex items-center gap-2 text-accent font-bold tracking-wide group-hover:gap-3 transition-all">
+                    <span>{t('קרא עוד', 'Read article')}</span>
+                    <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          {remainingArticles.length > 0 && (
+            <>
+              <template id="more-article-cards">
+                {remainingArticles.map((a: any) => (
+                  <a
+                    href={`${articlePrefix}${a.slug?.current}`}
+                    data-article
+                    class="bg-white rounded-[2.5rem] shadow-lg hover:shadow-2xl transition-all duration-300 border border-foreground/5 flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer group ring-1 ring-black/5 relative"
+                  >
+                    <div class="h-56 overflow-hidden relative w-full">
+                      <img
+                        src={optImg(a.mainImage?.asset?.url, 600) || '/assets/yossi-hero.jpg'}
+                        alt={a.mainImage?.alt || a.title || t(`מאמר | ${site.brand}`, 'Article | Heart Compass')}
+                        class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {a.publishedAt && (
+                        <div class:list={['absolute top-5 bg-white/95 px-4 py-1.5 text-xs font-bold text-primary rounded-full shadow-md z-20', isEn ? 'left-5' : 'right-5']}>
+                          {new Date(a.publishedAt).toLocaleDateString(dateLocale)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="p-8 sm:p-10 flex-1 flex flex-col text-center items-center w-full">
+                      <h2 class="text-2xl font-black text-primary mb-2 font-display leading-tight group-hover:text-gold-dark transition-colors">
+                        {a.title}
+                      </h2>
+
+                      {a.goldLine && (
+                        <p class="text-accent font-bold tracking-wide mb-4 font-display text-sm">
+                          {a.goldLine}
+                        </p>
+                      )}
+
+                      {a.excerpt && (
+                        <p class="text-primary/70 font-body leading-relaxed mb-8 font-medium line-clamp-3 text-base sm:text-lg">
+                          {a.excerpt}
+                        </p>
+                      )}
+
+                      <div class="mt-auto flex items-center gap-2 text-accent font-bold tracking-wide group-hover:gap-3 transition-all">
+                        <span>{t('קרא עוד', 'Read article')}</span>
+                        <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </template>
+
+              <div id="articles-pagination" class="mt-12 text-center">
+                <button
+                  id="load-more-articles"
+                  type="button"
+                  aria-controls="articles-grid"
+                  class="rounded-full bg-primary px-8 py-3.5 text-white font-body font-bold shadow hover:bg-accent hover:text-primary transition cursor-pointer"
+                >
+                  {t('הצגת מאמרים נוספים', 'Load more articles')}
+                </button>
+                <p id="articles-count" aria-live="polite" class="text-sm text-primary/65 mt-3">
+                  {isEn
+                    ? `Showing ${initialArticles.length} of ${articles.length} articles`
+                    : `מוצגים ${initialArticles.length} מתוך ${articles.length} מאמרים`}
+                </p>
+              </div>
+            </>
+          )}
+
+          <!-- Empty state -->
+          <div id="no-results" class="hidden text-center py-20">
+            <div class="text-5xl mb-4">🔍</div>
+            <p class="text-xl font-bold text-primary font-display mb-2">{t('לא נמצאו מאמרים', 'No matching articles found')}</p>
+            <p class="text-primary/60 font-body">{t('נסו מילת חיפוש אחרת', 'Try a different search term')}</p>
+          </div>
+        </>
+      )}
+
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ searchIndex, pageSize: PAGE_SIZE, totalCount: articles.length, isEn }}>
+  (() => {
+    const input = document.getElementById('article-search')
+    const grid = document.getElementById('articles-grid')
+    const template = document.getElementById('more-article-cards')
+    const loadMoreBtn = document.getElementById('load-more-articles')
+    const paginationWrap = document.getElementById('articles-pagination')
+    const countLabel = document.getElementById('articles-count')
+    const noResults = document.getElementById('no-results')
+    const searchCountEl = document.getElementById('search-count')
+    const searchCountNum = document.getElementById('search-count-num')
+
+    let hydrated = !template
+    let visibleLimit = pageSize
+
+    const ensureAllCards = () => {
+      if (hydrated || !template || !grid) return
+      const frag = template.content.cloneNode(true)
+      const nodes = [...frag.children]
+      nodes.forEach((node) => { node.hidden = true })
+      grid.appendChild(frag)
+      hydrated = true
+    }
+
+    const getCards = () => [...document.querySelectorAll('#articles-grid [data-article]')]
+
+    const renderPageSlice = () => {
+      const cards = getCards()
+      cards.forEach((card, i) => {
+        const show = i < visibleLimit
+        card.hidden = !show
+        card.style.display = show ? '' : 'none'
+      })
+      const shown = Math.min(visibleLimit, totalCount)
+      if (countLabel) {
+        countLabel.textContent = isEn
+          ? `Showing ${shown} of ${totalCount} articles`
+          : `מוצגים ${shown} מתוך ${totalCount} מאמרים`
+      }
+      if (paginationWrap) {
+        paginationWrap.hidden = false
+      }
+      if (loadMoreBtn) {
+        loadMoreBtn.hidden = shown >= totalCount
+      }
+    }
+
+    loadMoreBtn?.addEventListener('click', () => {
+      ensureAllCards()
+      visibleLimit += pageSize
+      renderPageSlice()
+    })
+
+    if (!input) return
+
+    const normalise = (str) =>
+      (str || '')
+        .toLowerCase()
+        .replace(/[\u05b0-\u05c7]/g, '')
+        .trim()
+
+    input.addEventListener('input', () => {
+      const query = normalise(input.value)
+
+      if (!query) {
+        renderPageSlice()
+        noResults?.classList.add('hidden')
+        searchCountEl?.classList.add('hidden')
+        return
+      }
+
+      ensureAllCards()
+      const cards = getCards()
+      let visible = 0
+
+      cards.forEach((card, i) => {
+        const item = searchIndex[i]
+        if (!item) return
+        const haystack = normalise([item.title, item.goldLine, item.excerpt, item.tags].join(' '))
+        const match = query.split(/\s+/).every((word) => haystack.includes(word))
+        card.hidden = !match
+        card.style.display = match ? '' : 'none'
+        if (match) visible++
+      })
+
+      if (paginationWrap) paginationWrap.hidden = true
+      noResults?.classList.toggle('hidden', visible > 0)
+      searchCountEl?.classList.toggle('hidden', !query)
+      if (searchCountNum) searchCountNum.textContent = String(visible)
+    })
+  })()
+</script>

@@ -153,6 +153,35 @@ export const ARTICLES_QUERY = /* groq */ `
 }
 `
 
+export const ENGLISH_ARTICLES_QUERY = /* groq */ `
+*[_type == "article" && language == "en"]
+| order(coalesce(publishedAt, _createdAt) desc)
+{
+  _id,
+  title,
+  goldLine,
+  slug,
+  excerpt,
+  publishedAt,
+  contentRole,
+  insightPlacement,
+  searchPhrases,
+  authorLine,
+  mainImage{
+    alt,
+    asset->{
+      url
+    }
+  },
+  author->{
+    name
+  },
+  tags,
+  painTags,
+  pains[]->{ title, "slug": slug.current }
+}
+`
+
 export const ARTICLE_BY_SLUG_QUERY = /* groq */ `
 *[_type == "article" && coalesce(language, "he") == $language && slug.current == $slug][0]{
   _id,

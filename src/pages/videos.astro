@@ -29,8 +29,12 @@ const remainingVideos = videos.slice(6)
 
 const h1 = page?.title || 'וידאו'
 const intro = page?.excerpt || 'רגעים קצרים למחשבה על הורות, מתבגרים, פחדים ודפוסים — ומה אפשר לבחור אחרת בתוך החיים עצמם.'
-const title = page?.seo?.title || `${h1} | ${site.brand}`
-const description = page?.seo?.description || page?.excerpt || 'סרטונים של יוסי מדלסי על הורות, מתבגרים, פחדים, דפוסים ובחירה מתוך מצפן הלב.'
+const DEFAULT_VIDEO_TITLE = `סרטונים על הורות למתבגרים, פחדים ושחרור דפוסים | ${site.brand}`
+const DEFAULT_VIDEO_DESC = 'סרטונים קצרים וכלים מעשיים של יוסי מדלסי על הורות למתבגרים, תקשורת בבית, חרדה חברתית, ביטחון עצמי ושחרור דפוסים רגשיים - מבית מצפן הלב.'
+const rawVideoTitle = page?.seo?.title?.trim() || ''
+const rawVideoDesc = page?.seo?.description?.trim() || ''
+const title = rawVideoTitle.length >= 45 ? rawVideoTitle : DEFAULT_VIDEO_TITLE
+const description = rawVideoDesc.length >= 120 ? rawVideoDesc : DEFAULT_VIDEO_DESC
 const canonical = page?.seo?.canonical || `${site.siteUrl}/videos`
 const noindex = page?.seo?.noindex === true
 const ogImage = page?.seo?.ogImage?.asset?.url || undefined

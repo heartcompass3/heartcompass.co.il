@@ -1,0 +1,9 @@
+---
+import ArticlesIndexPage from '../../../components/ArticlesIndexPage.astro'
+import { sanity } from '../../../lib/sanity'
+import { ENGLISH_ARTICLES_QUERY } from '../../../lib/sanityQueries'
+
+const articles = await sanity.fetch(ENGLISH_ARTICLES_QUERY)
+---
+
+<ArticlesIndexPage language="en" articles={articles ?? []} />

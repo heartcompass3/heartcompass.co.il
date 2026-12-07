@@ -300,7 +300,7 @@ mergedSchema = mergedSchema.map((item) =>
     >
       {language === "en" ? "Skip to main content" : "דלג לתוכן הראשי"}
     </a>
-    <div lang={language} dir={language === 'en' ? 'ltr' : 'rtl'}><Navigation settings={resolvedSiteSettings} language={language} /></div>
+    <div lang={language} dir={language === 'en' ? 'ltr' : 'rtl'}><Navigation settings={resolvedSiteSettings} language={language} languageLinks={languageLinks} /></div>
     <main id="main-content">
       <slot />
     </main>

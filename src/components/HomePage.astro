@@ -341,6 +341,78 @@ const brandDeep = '#295157'
     </div>
   </section>
 
+  <!-- כלים ומדריכים להתחלה עצמאית -->
+  <section class="container mx-auto px-6 pt-16 pb-4" aria-labelledby="home-resources-title">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <p class="text-xs font-body font-bold tracking-wider uppercase text-gold-dark mb-2">
+        {isEn ? 'FREE PRACTICAL RESOURCES' : 'ערוץ כניסה רך להתחלה בקצב שלכם'}
+      </p>
+      <h2 id="home-resources-title" class="text-3xl md:text-4xl font-black font-display" style={`color:${brandDeep}`}>
+        {isEn ? 'Not ready for a call yet? Start exploring here' : 'עוד לא בשלים לשיחה? אפשר להתחיל מכאן'}
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+      <article class="rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col">
+        <div class="inline-flex items-center gap-2 self-start rounded-full bg-accent/15 px-3.5 py-1 text-xs font-body font-bold text-gold-dark mb-4">
+          {isEn ? 'Interactive tool for parents' : 'כלי אינטראקטיבי להורים'}
+        </div>
+        <h3 class="text-2xl font-black font-display mb-3" style={`color:${brandDeep}`}>
+          {isEn ? 'Parenting Pause - When tension rises with your teen' : 'מפענח רגעי הפיצוץ עם המתבגר'}
+        </h3>
+        <p class="text-foreground/75 font-body leading-relaxed mb-6 flex-1">
+          {isEn
+            ? 'Answer two quick questions about a heated moment at home and get one clear next step and practical words you can use today.'
+            : 'עונים על שתי שאלות קצרות על רגע מתוח בבית ומקבלים כיוון מעשי, בהירות ומשפטים שאפשר לומר כבר היום.'}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href={isEn ? '/en/tools/parent-conflict-pause' : '/tools/parent-conflict-pause'}
+            class="inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3 font-body font-bold text-primary shadow-sm hover:opacity-90 transition"
+          >
+            <span>{isEn ? 'Open Parenting Pause' : 'לפתיחת הכלי האינטראקטיבי'}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+          </a>
+          <a
+            href={isEn ? '/en/tools' : '/tools'}
+            class="font-body font-bold text-sm text-primary/80 underline underline-offset-4 hover:text-primary"
+          >
+            {isEn ? 'All tools & guides' : 'לכל הכלים והמדריכים'}
+          </a>
+        </div>
+      </article>
+
+      <article class="rounded-[28px] bg-white border border-primary/15 p-7 sm:p-8 shadow-md hover:shadow-xl transition flex flex-col">
+        <div class="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3.5 py-1 text-xs font-body font-bold text-primary mb-4">
+          {isEn ? '4 topic libraries' : 'ארבע ספריות תוכן'}
+        </div>
+        <h3 class="text-2xl font-black font-display mb-3" style={`color:${brandDeep}`}>
+          {isEn ? 'The Reading Library' : 'מרכז המידע והמאמרים'}
+        </h3>
+        <p class="text-foreground/75 font-body leading-relaxed mb-6 flex-1">
+          {isEn
+            ? 'Explore practical articles on parenting teenagers, teen anxiety, couples communication, and breaking recurring emotional patterns.'
+            : 'ספריות מאמרים מסודרות לפי תחומי חיים: הורות למתבגרים, עולמם של בני נוער, זוגיות והתפתחות אישית.'}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href={isEn ? '/en/insights' : '/insights'}
+            class="inline-flex items-center gap-2 rounded-2xl border border-primary/25 bg-white px-6 py-3 font-body font-bold text-primary shadow-sm hover:shadow hover:border-accent/60 transition"
+          >
+            <span>{isEn ? 'Browse the Reading Library' : 'לכניסה למרכז המידע'}</span>
+            <span aria-hidden="true">{isEn ? '→' : '←'}</span>
+          </a>
+          <a
+            href={isEn ? '/en/articles' : '/articles'}
+            class="font-body font-bold text-sm text-primary/80 underline underline-offset-4 hover:text-primary"
+          >
+            {isEn ? 'All articles' : 'לכל המאמרים'}
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <!-- FAQ -->
   <section class="container mx-auto px-6 py-20">
     <h2 class="text-3xl md:text-4xl text-center font-black font-display" style={`color:${brandDeep}`}>

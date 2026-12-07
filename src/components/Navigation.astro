@@ -3,9 +3,22 @@ import site from '../content/pages/site.json'
 import insightDomains from '../content/insights-domains.json'
 
 const currentPath = Astro.url.pathname
-const { settings = null, language = 'he' } = Astro.props
+const { settings = null, language = 'he', languageLinks = [] } = Astro.props
 const isEn = language === 'en'
-let nav = settings?.nav ?? []
+const targetLang = isEn ? 'he' : 'en'
+const counterpartLink = Array.isArray(languageLinks)
+  ? languageLinks.find((l) => l?.language === targetLang)?.href
+  : ''
+const counterpartPath = (() => {
+  if (!counterpartLink) return isEn ? '/' : '/en'
+  try {
+    const parsed = new URL(counterpartLink, site.siteUrl)
+    return `${parsed.pathname}${parsed.hash}` || (isEn ? '/' : '/en')
+  } catch {
+    return counterpartLink
+  }
+})()
+let nav = [...(settings?.nav ?? [])]
 
 /* fallback מלא במקרה ש-Sanity לא זמין */
 const fallbackNav = [
@@ -56,8 +69,10 @@ if (isEn) {
     ] },
     { label: 'Reading Library', href: '/en/insights' },
     { label: 'Get started', href: '/en/contact' },
-    { label: 'עברית', href: '/', },
+    { label: 'עברית', href: counterpartPath },
   ]
+} else if (!nav.some((item) => item?.href === '/en' || item?.href === counterpartPath)) {
+  nav = [...nav, { label: 'English', href: counterpartPath }]
 }
 
 const isActive = (href) => {
@@ -69,7 +84,7 @@ const isActive = (href) => {
 ---
 
 <nav
-  class="sticky top-0 z-[999] border-b border-accent/20 bg-[#fbf8f2] md:bg-background/70 md:backdrop-blur-md"
+  class="sticky top-0 z-[999] border-b border-accent/20 bg-[#fbf8f2] lg:bg-background/70 lg:backdrop-blur-md"
   data-nav
 >
   <div class="max-w-7xl mx-auto px-6">
@@ -86,7 +101,7 @@ const isActive = (href) => {
       </a>
 
       <!-- Desktop -->
-      <div class:list={['hidden items-center', isEn ? 'lg:flex gap-4 xl:gap-8' : 'md:flex gap-8']}>
+      <div class:list={['hidden items-center', isEn ? 'lg:flex gap-4 xl:gap-7' : 'lg:flex gap-4 xl:gap-6']}>
         {nav.map((item) => {
 
           const childrenFromSanity = Array.isArray(item.children) ? item.children : []
@@ -159,11 +174,11 @@ const isActive = (href) => {
       </div>
 
       <!-- Mobile -->
-      <div class={isEn ? 'lg:hidden' : 'md:hidden'}>
+      <div class="lg:hidden">
 
         <button
           type="button"
-          class="text-2xl"
+          class="text-2xl min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-accent/10 transition"
           aria-label={isEn ? 'Open menu' : 'פתח תפריט'}
           aria-expanded="false"
           aria-controls="mobile-navigation-menu"
@@ -184,7 +199,7 @@ const isActive = (href) => {
             <button
               type="button"
               aria-label={isEn ? 'Close menu' : 'סגור תפריט'}
-              class="self-end text-3xl"
+              class="self-end text-3xl min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-accent/10 transition"
               data-menu-close
             >
               ×
@@ -288,8 +303,8 @@ const isActive = (href) => {
       closeBtn?.addEventListener('click', closeMobile);
       links.forEach((a) => a.addEventListener('click', closeMobile));
 
+      const dropdownControllers = [];
       root.querySelectorAll('[data-dropdown]').forEach((dd) => {
-
         const trigger = dd.querySelector('[data-dropdown-trigger]');
         const menuEl = dd.querySelector('[data-dropdown-menu]');
         if (!trigger || !menuEl) return;
@@ -301,13 +316,19 @@ const isActive = (href) => {
           menuEl.classList.toggle('hidden', !open);
           trigger.setAttribute('aria-expanded', String(open));
         };
+        dropdownControllers.push(setOpen);
 
         trigger.addEventListener('click', (e) => {
           e.stopPropagation();
-          setOpen(!open);
+          const next = !open;
+          dropdownControllers.forEach((closeFn) => closeFn(false));
+          setOpen(next);
         });
+      });
 
-        document.addEventListener('click', () => setOpen(false));
+      document.addEventListener('click', () => dropdownControllers.forEach((fn) => fn(false)));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') dropdownControllers.forEach((fn) => fn(false));
       });
     })();
   </script>

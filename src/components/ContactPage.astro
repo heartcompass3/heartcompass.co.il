@@ -20,7 +20,7 @@ const contact = results[1].status === 'fulfilled' ? results[1].value : null
 const email = settings?.contact?.email || site.email
 const canonical = `${site.siteUrl}${en ? '/en/contact' : '/contact'}`
 const title = t('מתחילים בצעד אחד | צור קשר עם יוסי מדלסי', 'Start with one step | Contact Yossi Medalsi')
-const description = t('מפגש ראשון אונליין במחיר היכרות, ללא התחייבות למסלול. מתחילים להבין מה אתם רוצים לשנות ומה עוצר אתכם, ובוחרים יחד את ההמשך.', 'A first online coaching session at an introductory rate, with no commitment to a programme. Explore what you want to change, what holds you back, and the next step.')
+const description = t('מפגש ראשון אונליין במחיר היכרות, ללא התחייבות למסלול. מתחילים להבין מה אתם רוצים לשנות ומה עוצר אתכם, ובוחרים יחד את ההמשך.', 'First online coaching session at an introductory rate, with no commitment. Explore what holds you back and choose your next step together.')
 const firstSessionHref = buildWhatsAppHref(site.whatsAppPhone, t('היי יוסי, אשמח לתאם מפגש ראשון במחיר היכרות. אפשר לקבל את פרטי המפגש והמחיר?', 'Hi Yossi, I would like to arrange a first session at the introductory rate. Could you send me the session details and price?'))
 const questionHref = buildWhatsAppHref(site.whatsAppPhone, t('היי יוסי, קראתי איך מתחילים ויש לי שאלה לפני קביעת מפגש.', 'Hi Yossi, I read how to get started and have a question before arranging a session.'))
 const topics = [
