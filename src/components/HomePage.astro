@@ -63,8 +63,8 @@ const LEGACY_H1 = new Set([
   'Emotional coaching for teens, parents, couples and adults',
 ])
 const DEFAULT_H1 = isEn
-  ? 'Bring Calm Back Home and Confidence to Your Choices — Online Emotional Coaching for Teens, Parents & Couples'
-  : 'להחזיר את השקט הביתה ואת הביטחון לעצמכם – אימון רגשי לנוער, הורים וזוגות בשיטת מ.ס.ע'
+  ? 'Bring Calm Back Home and Confidence to Your Choices - Online Emotional Coaching for Teens, Parents & Couples'
+  : 'להחזיר את השקט הביתה ואת הביטחון לעצמכם - אימון רגשי לנוער, הורים וזוגות בשיטת מ.ס.ע'
 const rawH1 = typeof home.h1 === 'string' ? home.h1.trim() : ''
 const H1 = rawH1 && !LEGACY_H1.has(rawH1) ? rawH1 : DEFAULT_H1
 
@@ -207,7 +207,7 @@ const brandDeep = '#295157'
             )}
             <a
               href={secondaryCtaHref}
-              class="h-14 min-w-[240px] inline-flex items-center justify-center rounded-2xl border border-foreground/10 bg-white/70 px-10 font-body font-bold"
+              class="h-14 min-w-[240px] inline-flex items-center justify-center rounded-2xl border border-primary/25 bg-white px-10 font-body font-bold text-center shadow-sm hover:shadow hover:border-accent/60 transition"
               style={`color:${brandDeep}`}
             >
               {secondaryCtaLabel}
@@ -248,7 +248,7 @@ const brandDeep = '#295157'
             )}
             <a
               href={secondaryCtaHref}
-              class="h-14 inline-flex items-center justify-center rounded-2xl border border-foreground/10 bg-white/70 px-8 font-body font-bold"
+              class="h-14 inline-flex items-center justify-center rounded-2xl border border-primary/25 bg-white px-8 font-body font-bold text-center shadow-sm hover:shadow hover:border-accent/60 transition"
               style={`color:${brandDeep}`}
             >
               {secondaryCtaLabel}
