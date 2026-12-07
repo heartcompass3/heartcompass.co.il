@@ -2,21 +2,64 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import LanguageLink from '../../components/LanguageLink.astro'
+import PortableText from '../../components/PortableText.astro'
+import { libraryIntroSections } from '../../lib/knowledgeLibrary.mjs'
+import { sanity, urlFor } from '../../lib/sanity'
 import { quizGuide } from '../../lib/parentTypeQuiz'
 import site from '../../content/pages/site.json'
 
-const canonical = new URL('/en/tools', site.siteUrl).href
+const previewToken = import.meta.env.VERCEL_ENV === 'preview' && process.env.SANITY_AUTH_TOKEN
+const client = previewToken
+  ? sanity.withConfig({ token: previewToken, perspective: 'drafts', useCdn: false })
+  : sanity
+const page = await client.fetch(`*[_type == "page" && _id == "en-tools-page"][0]{
+  title, excerpt, body, aiCitation, aiContext, painTags, contentUpdatedAt,
+  seo{title, description, canonical, noindex, ogImage{alt, crop, hotspot, asset}}
+}`)
+const title = page?.title || 'Tools & Guides'
+const description = page?.seo?.description || page?.excerpt ||
+  'Practical tools from Heart Compass. Try Parenting Pause to find a next step when a conversation with your teen heats up.'
+const sections = libraryIntroSections(page?.body ?? [])
+const canonical = page?.seo?.canonical || new URL('/en/tools', site.siteUrl).href
+const shareImage = page?.seo?.ogImage?.asset
+  ? urlFor(page.seo.ogImage).width(1200).height(630).fit('crop').format('jpg').quality(82).url()
+  : undefined
 const languageLinks = [
   { language: 'he', href: new URL('/tools', site.siteUrl).href },
   { language: 'en', href: canonical },
 ]
+
+const schema = page ? [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${canonical}#collection`,
+  url: canonical,
+  inLanguage: 'en',
+  name: title,
+  description,
+  abstract: page.aiCitation,
+  disambiguatingDescription: page.aiContext,
+  keywords: page.painTags,
+  dateModified: page.contentUpdatedAt,
+}] : []
 ---
-<BaseLayout language="en" title="Tools & Guides | Heart Compass" description="Practical tools from Heart Compass. Try Parenting Pause to find a next step when a conversation with your teen heats up." canonical={canonical} languageLinks={languageLinks}>
+<BaseLayout language="en" title={page?.seo?.title || `${title} | Heart Compass`} description={description} canonical={canonical} languageLinks={languageLinks} noindex={page?.seo?.noindex} schema={schema} ogImage={shareImage} ogImageAlt={page?.seo?.ogImage?.alt}>
   <section class="py-16 md:py-24 bg-background min-h-screen">
     <div class="mx-auto max-w-3xl px-6">
-      <Breadcrumbs language="en" items={[{ name: 'Tools & Guides', href: canonical }]} />
+      <Breadcrumbs language="en" items={[{ name: title, href: canonical }]} />
       <div class="mb-6 flex justify-end"><LanguageLink href="/tools" language="he" /></div>
-      <h1 class="mb-8 text-4xl md:text-5xl font-black text-primary font-display">Tools &amp; Guides</h1>
+      <h1 class="mb-8 text-4xl md:text-5xl font-black text-primary font-display">{title}</h1>
+      {page?.excerpt && <p class="mb-8 text-lg leading-relaxed text-primary/80">{page.excerpt}</p>}
+      {sections.length ? (
+        <div class="space-y-4">
+          {sections.map(({ title: sectionTitle, body }) => (
+            <article class="tool-card rounded-3xl border border-primary/10 bg-white p-6 text-primary md:p-8">
+              {sectionTitle && <h2 class="mb-3 text-2xl font-bold">{sectionTitle}</h2>}
+              <PortableText value={body} language="en" internalLinksInSameTab />
+            </article>
+          ))}
+        </div>
+      ) : <>
       <article class="rounded-3xl border border-primary/10 bg-white p-6 md:p-8">
         <h2 class="mb-3 text-2xl font-bold text-primary">Parenting Pause</h2>
         <p class="mb-5 text-primary/75">When tension rises with your teen, answer two questions to find one practical step and words you can use.</p>
@@ -27,6 +70,22 @@ const languageLinks = [
         <p class="mb-5 text-primary/75">Five everyday scenes to see how you tend to respond when tension rises with your child.</p>
         <a class="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-white" href={quizGuide.en}>Explore the parenting quiz</a>
       </article>
+      </>}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .tool-card :global(.portabletext > p:last-child > a:only-child) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: .75rem;
+    border-radius: 999px;
+    padding: .5rem 1.25rem;
+    background: #153d45;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
