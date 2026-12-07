@@ -1,7 +1,88 @@
 ---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import Breadcrumbs from '../../../components/Breadcrumbs.astro'
+import LanguageLink from '../../../components/LanguageLink.astro'
+import ToolAccessForm from '../../../components/ToolAccessForm.astro'
+import ToolLandingFaq from '../../../components/ToolLandingFaq.astro'
+import ToolLandingHero from '../../../components/ToolLandingHero.astro'
 import { fetchGuideLanding } from '../../../lib/guideLanding'
-import GuideLanding from '../../../components/GuideLanding.astro'
-const sourceData = await fetchGuideLanding('parent-type-quiz');
-if (!sourceData) return new Response('Not found', { status: 404 });
+import { localizedQuiz, quizCopy, quizGuide, quizPath } from '../../../lib/parentTypeQuiz'
+import { parentTypeQuizLandingEn as page } from '../../../lib/parentTypeQuizLanding'
+import site from '../../../content/pages/site.json'
+
+const source = await fetchGuideLanding('parent-type-quiz')
+if (!source) return new Response('Not found', { status: 404 })
+
+const canonical = new URL(quizGuide.en, site.siteUrl).href
+const languageLinks = [
+  { language: 'he', href: new URL(quizGuide.he, site.siteUrl).href },
+  { language: 'en', href: canonical },
+]
+const imageAlt = 'A mother and her teenage son during a tense conversation at home'
+const heroImage = source.imageUrl ? `${source.imageUrl}?w=960&h=640&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.39&auto=format` : undefined
+const quiz = localizedQuiz('en')
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', url: canonical, inLanguage: 'en',
+    name: page.title, description: page.seoDescription, abstract: quizCopy.en.abstract,
+    disambiguatingDescription: quizCopy.en.context, keywords: quizCopy.en.keywords,
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: page.faqItems.map(({ question, answer }) => ({
+      '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  },
+]
 ---
-<GuideLanding slug="parent-type-quiz" language="en" sourceData={sourceData} />
+<BaseLayout language="en" title={`${page.title} | Heart Compass`} description={page.seoDescription} canonical={canonical} languageLinks={languageLinks} schema={schema} ogImage={heroImage} ogImageAlt={imageAlt}>
+  <section class="py-16 md:py-24 bg-background min-h-screen">
+    <div class="mx-auto max-w-5xl px-6">
+      <Breadcrumbs language="en" items={[{ name: 'Tools & Guides', href: '/en/tools' }, { name: page.title, href: canonical }]} />
+      <div class="mb-6 flex justify-end"><LanguageLink href={quizGuide.he} language="he" /></div>
+      <ToolLandingHero
+        title={page.title}
+        lead={page.lead}
+        description={page.summary}
+        image={heroImage}
+        imageAlt={imageAlt}
+        actionHref="#quiz-registration"
+        actionLabel="Start the quiz"
+      />
+
+      <section id="quiz-registration" class="scroll-mt-28 rounded-[2.5rem] border border-primary/10 bg-white p-6 shadow-elegant md:grid md:grid-cols-2 md:gap-10 md:p-10">
+        <div class="mb-8 md:mb-0">
+          <h2 class="mb-3 text-2xl font-black text-primary font-display">How the quiz works</h2>
+          <ol class="list-decimal space-y-3 ps-5 leading-relaxed text-primary/80">
+            <li>Fill in the form to open the quiz.</li>
+            <li>Choose what you would usually do in five moments from home. Answer for an ordinary day, when you’re tired or in a hurry.</li>
+            <li>Read the profile that matches your answers. Take its question into the next conversation you recognise.</li>
+          </ol>
+        </div>
+        <ToolAccessForm
+          language="en"
+          redirectTo={quizPath.en}
+          subject="Parenting Reactions Quiz registration"
+          toolCategory="quiz"
+          newsletterConsentText={page.newsletterConsentText}
+          cta={page.cta}
+          trustText={page.trustText}
+        />
+      </section>
+
+      <section class="mt-12 grid gap-8 md:grid-cols-2">
+        <div>
+          <h2 class="mb-3 text-2xl font-black text-primary font-display">What can your result show you?</h2>
+          <p class="mb-5 leading-relaxed text-primary/80">You might step in quickly, look for an explanation, feel your child’s distress, or stay steady until the moment passes. Each of the four profiles helps you recognise a strength and a moment when your child may need something different from you.</p>
+          <ul class="grid grid-cols-2 gap-3 text-sm font-bold text-primary">
+            {quiz.profiles.map(profile => (
+              <li class="rounded-xl border border-primary/10 bg-white px-3 py-3"><span aria-hidden="true" class="me-2">{profile.emoji}</span>{profile.title}</li>
+            ))}
+          </ul>
+          <p class="mt-5 leading-relaxed text-primary/80">If the same reaction keeps coming up at home, bring one example to <a href="/en/specialties/parents" class="font-bold underline underline-offset-4">parent coaching</a>. You can explore what made that moment so hard to sit with and what you’d like to choose next time.</p>
+        </div>
+        <ToolLandingFaq items={page.faqItems} />
+      </section>
+    </div>
+  </section>
+</BaseLayout>
