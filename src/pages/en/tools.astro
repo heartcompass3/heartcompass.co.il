@@ -73,9 +73,9 @@ const schema = page ? [{
       {cards.length ? (
         <div class="grid gap-6 md:grid-cols-2">
           {cards.map(({ title: sectionTitle, body, image, alt }) => (
-            <article class="tool-card overflow-hidden rounded-3xl border border-primary/10 bg-white text-primary shadow-sm">
+            <article class="tool-card flex flex-col overflow-hidden rounded-3xl border border-primary/10 bg-white text-primary shadow-sm">
               {image && <img src={image} alt={alt} width="900" height="540" decoding="async" class="aspect-[5/3] w-full object-cover" />}
-              <div class="p-6 md:p-8">
+              <div class="flex flex-1 flex-col p-6 md:p-8">
                 {sectionTitle && <h2 class="mb-3 text-2xl font-bold">{sectionTitle}</h2>}
                 <PortableText value={body} language="en" internalLinksInSameTab />
               </div>
@@ -99,6 +99,16 @@ const schema = page ? [{
 </BaseLayout>
 
 <style>
+  .tool-card :global(.portabletext) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .tool-card :global(.portabletext > p:last-child:has(> a:only-child)) {
+    margin-top: auto;
+  }
+
   .tool-card :global(.portabletext > p:last-child > a:only-child) {
     display: inline-flex;
     min-height: 44px;

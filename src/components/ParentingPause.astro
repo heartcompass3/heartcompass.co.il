@@ -4,6 +4,8 @@ import Breadcrumbs from './Breadcrumbs.astro'
 import site from '../content/pages/site.json'
 import { sanity, urlFor } from '../lib/sanity'
 import LanguageLink from './LanguageLink.astro'
+import ToolLandingHero from './ToolLandingHero.astro'
+import ToolLandingFaq from './ToolLandingFaq.astro'
 import { buildWhatsAppHref } from '../lib/whatsapp'
 
 const { language = 'he' } = Astro.props
@@ -235,15 +237,15 @@ const labels = {
         <LanguageLink href={isEn ? hebrewPath : englishPath} language={isEn ? 'he' : 'en'} />
       </div>
       {isEn ? (
-        <header class="mb-10 grid items-center gap-7 md:mb-14 md:grid-cols-2 md:gap-10">
-          <div>
-            <h1 class="mb-5 text-4xl font-black text-primary font-display md:text-5xl">Parenting Pause</h1>
-            <p class="mb-5 text-xl leading-relaxed text-primary/80">What can you say when an argument with your teen is about to get worse?</p>
-            <p class="mb-6 leading-relaxed text-primary/75">You called through the door twice. From inside came, “Leave me alone.” Before you call again, take a minute to notice what’s pushing you to respond. Two choices will give you one practical next step and words you can use.</p>
-            <a href="#parenting-pause-tool" class="inline-flex min-h-11 items-center rounded-2xl bg-primary px-6 font-bold text-white">Try Parenting Pause</a>
-          </div>
-          {heroImage && <img src={heroImage} alt={imageAlt} width="960" height="640" decoding="async" class="aspect-[3/2] w-full rounded-[2rem] object-cover shadow-elegant" />}
-        </header>
+        <ToolLandingHero
+          title="Parenting Pause"
+          lead="What can you say when an argument with your teen is about to get worse?"
+          description="You called through the door twice. From inside came, “Leave me alone.” Before you call again, take a minute to notice what’s pushing you to respond. Two choices will give you one practical next step and words you can use."
+          image={heroImage}
+          imageAlt={imageAlt}
+          actionHref="#parenting-pause-tool"
+          actionLabel="Try Parenting Pause"
+        />
       ) : (
       <header class="text-center mb-10 md:mb-14">
         <p class="text-accent font-display font-black text-sm tracking-wide mb-4">
@@ -409,15 +411,7 @@ const labels = {
           <p class="leading-relaxed text-primary/80">Pick what actually happened and the feeling you recognised in yourself. Read the suggested sentence and change any words that don’t sound like you. If you say you’ll check in after dinner, come back after dinner. That follow-through gives the pause a clear end.</p>
           <p class="mt-4 leading-relaxed text-primary/80">Parenting Pause draws on the mapping stage of <a href="/en/method" class="font-bold underline underline-offset-4">the M.S.A. approach</a>. If the same reaction keeps coming up at home, it gives you a specific moment to bring to <a href="/en/specialties/parents" class="font-bold underline underline-offset-4">parent coaching</a>.</p>
         </div>
-        <div>
-          <h2 class="mb-3 text-2xl font-black text-primary font-display">Frequently asked questions</h2>
-          {questions.map(({question, answer}) => (
-            <details class="mb-3 rounded-2xl border border-primary/15 bg-white px-5 py-4">
-              <summary class="cursor-pointer font-bold text-primary">{question}</summary>
-              <p class="mt-3 leading-relaxed text-primary/80">{answer}</p>
-            </details>
-          ))}
-        </div>
+        <ToolLandingFaq items={questions} />
       </section>}
       <aside class="mt-8 rounded-3xl bg-white border border-primary/10 p-7 text-start">
         <h2 class="text-xl font-black text-primary font-display mb-3">{tool.safetyTitle}</h2>
