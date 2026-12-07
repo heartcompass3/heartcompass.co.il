@@ -75,6 +75,7 @@ if (isEn) {
         ...insightDomains.map((d) => ({ label: d.nameEn, href: `/en/insights/${d.id}` })),
       ],
     },
+    { label: 'Tools & Guides', href: '/en/tools' },
     { label: 'Get started', href: '/en/contact' },
     { label: 'עברית', href: counterpartPath },
   ]
@@ -108,7 +109,7 @@ const isActive = (href) => {
       </a>
 
       <!-- Desktop -->
-      <div class:list={['hidden items-center', isEn ? 'lg:flex gap-4 xl:gap-7' : 'lg:flex gap-4 xl:gap-6']}>
+      <div class:list={['hidden items-center', isEn ? 'lg:flex gap-3 text-sm xl:gap-7 xl:text-base' : 'lg:flex gap-4 xl:gap-6']}>
         {nav.map((item) => {
 
           const childrenFromSanity = Array.isArray(item.children) ? item.children : []

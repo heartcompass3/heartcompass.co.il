@@ -5,6 +5,7 @@ import EnglishSiteFooter from './EnglishSiteFooter.astro'
 import PortableText from './PortableText.astro'
 import LanguageLink from './LanguageLink.astro'
 import Breadcrumbs from './Breadcrumbs.astro'
+import Navigation from './Navigation.astro'
 import { quizCopy, quizGuide, quizPath, quizTools, type QuizLanguage } from '../lib/parentTypeQuiz'
 import { parentTypeQuizLandingEn } from '../lib/parentTypeQuizLanding'
 import '../styles/global.css'
@@ -97,6 +98,7 @@ const faqSchema = pageData.faqItems?.length > 0
   <Tracking />
 </head>
 <body class="bg-slate-50 text-slate-900 font-['Assistant',sans-serif] antialiased">
+  {english && <Navigation language={language} languageLinks={[{ language: alternate, href: alternateUrl }]} />}
 
   <main class="min-h-screen flex flex-col items-center justify-center gap-12 p-4 md:p-8">
     {isParentQuiz && <div class="flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
