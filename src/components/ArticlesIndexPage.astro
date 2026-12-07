@@ -38,6 +38,7 @@ const searchIndex = (articles ?? []).map((a: any) => ({
   goldLine: a.goldLine ?? '',
   excerpt: a.excerpt ?? '',
   tags: [...(a.tags ?? []), ...(a.painTags ?? [])].join(' '),
+  searchPhrases: (a.searchPhrases ?? []).join(' '),
 }))
 ---
 
@@ -319,7 +320,7 @@ const searchIndex = (articles ?? []).map((a: any) => ({
       cards.forEach((card, i) => {
         const item = searchIndex[i]
         if (!item) return
-        const haystack = normalise([item.title, item.goldLine, item.excerpt, item.tags].join(' '))
+        const haystack = normalise([item.title, item.goldLine, item.excerpt, item.tags, item.searchPhrases].join(' '))
         const match = query.split(/\s+/).every((word) => haystack.includes(word))
         card.hidden = !match
         card.style.display = match ? '' : 'none'
