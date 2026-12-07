@@ -83,6 +83,15 @@ const ogImage = article.mainImage?.asset?.url
   ? optImg(article.mainImage.asset.url, 1200, 80, slug)
   : undefined
 
+const enTagLabels: Record<string, string> = {
+  'הורות': 'Parenting',
+  'קריירה': 'Career & Business',
+  'זוגיות': 'Relationships',
+  'התפתחות אישית': 'Personal Growth',
+  'נוער': 'Teens',
+  'ויסות רגשי': 'Emotional Regulation',
+}
+
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -118,7 +127,7 @@ const articleSchema = {
     '@id': canonical,
   },
   ...(wordCount ? { wordCount } : {}),
-  ...(article.tags?.length ? { articleSection: en ? "Teens" : article.tags[0] } : {}),
+  ...(article.tags?.length ? { articleSection: en ? (enTagLabels[article.tags[0]] || article.tags[0]) : article.tags[0] } : {}),
   ...(article.painTags?.length ? { keywords: article.painTags.join(', ') } : {}),
   ...(article.sources?.length
     ? {
