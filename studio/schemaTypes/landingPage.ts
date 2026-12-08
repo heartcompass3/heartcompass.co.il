@@ -6,14 +6,40 @@ export default {
     { name: 'content', title: 'תוכן הדף', default: true },
     { name: 'form', title: 'טופס וליד' },
     { name: 'tools', title: '🧰 הגדרות כלי (/tools)' },
+    { name: 'seo', title: 'SEO & AEO' },
   ],
   fields: [
+    {
+      name: 'language',
+      title: 'שפת הדף',
+      type: 'string',
+      group: 'content',
+      initialValue: 'he',
+      options: {
+        list: [
+          { title: 'עברית', value: 'he' },
+          { title: 'English', value: 'en' },
+        ],
+      },
+      description: 'דפים ללא ערך נחשבים לעברית. דפים באנגלית מופיעים תחת /en/guide/ ואינם נכנסים לרשימת הכלים בעברית.',
+      validation: (Rule: any) => Rule.valid(['he', 'en']),
+    },
+    {
+      name: 'translationOf',
+      title: 'תרגום של הדף',
+      type: 'reference',
+      to: [{ type: 'landingPage' }],
+      group: 'content',
+      description: 'בגרסה האנגלית בחרו את דף הנחיתה המקורי בעברית. קישורי השפה בשני הכיוונים נוצרים אוטומטית.',
+      options: { filter: 'coalesce(language, "he") == "he"' },
+      hidden: ({ document }: any) => document?.language !== 'en',
+    },
     {
       name: 'title',
       title: 'כותרת ראשית',
       type: 'string',
       group: 'content',
-      validation: Rule => Rule.required()
+      validation: (Rule: any) => Rule.required()
     },
     {
       name: 'slug',
@@ -24,8 +50,19 @@ export default {
       options: {
         source: 'title',
         maxLength: 96,
+        isUnique: async (slug: string, context: any) => {
+          const { document, getClient } = context
+          const client = getClient({ apiVersion: '2026-04-23' })
+          const id = document?._id?.replace(/^drafts\./, '')
+          const lang = document?.language || 'he'
+          const count = await client.fetch(
+            `count(*[_type == "landingPage" && slug.current == $slug && coalesce(language, "he") == $lang && !(_id in [$id, "drafts." + $id])])`,
+            { slug, lang, id }
+          )
+          return count === 0
+        },
       },
-      validation: Rule => Rule.required()
+      validation: (Rule: any) => Rule.required()
     },
     {
       name: 'subtitle',
@@ -40,7 +77,15 @@ export default {
       group: 'content',
       options: {
         hotspot: true
-      }
+      },
+      fields: [
+        {
+          name: 'alt',
+          title: 'טקסט חלופי (Alt)',
+          type: 'string',
+          description: 'תיאור נגישות לתמונה',
+        },
+      ],
     },
     {
       name: 'bullets',
@@ -215,7 +260,7 @@ export default {
       title: 'תוכן לכלי המעשי',
       type: 'object',
       group: 'tools',
-      description: 'ממלאים רק לכלי פנימי אינטראקטיבי. כל הטקסט שמוצג לגולש נשלט מכאן.',
+      description: 'לכלים אינטראקטיביים ושאלונים מנוקדים בתוך האתר. כל הטקסט שמוצג לגולש נשלט מכאן.',
       fields: [
         {
           name: 'eyebrow',
@@ -224,7 +269,7 @@ export default {
         },
         {
           name: 'firstQuestion',
-          title: 'שאלה ראשונה',
+          title: 'שאלה ראשונה (לכלי דו-שלבי)',
           type: 'string',
         },
         {
@@ -245,7 +290,7 @@ export default {
         },
         {
           name: 'secondQuestion',
-          title: 'שאלה שנייה',
+          title: 'שאלה שנייה (לכלי דו-שלבי)',
           type: 'string',
         },
         {
@@ -265,23 +310,104 @@ export default {
           ],
         },
         {
+          name: 'questions',
+          title: 'שאלות למבדק רב-שלבי (במקום 2 שאלות)',
+          type: 'array',
+          description: 'לשאלון אבחון עם ניקוד (למשל 5 שאלות). אם ממולא, הכלי הגנרי יציג שאלון מדורג לפי השאלות כאן.',
+          of: [
+            {
+              type: 'object',
+              name: 'quizQuestion',
+              fields: [
+                { name: 'prompt', title: 'נוסח השאלה', type: 'string', validation: (Rule: any) => Rule.required() },
+                { name: 'focus', title: 'מיקוד השאלה (אופציונלי)', type: 'string' },
+                {
+                  name: 'options',
+                  title: 'אפשרויות תשובה',
+                  type: 'array',
+                  of: [
+                    {
+                      type: 'object',
+                      name: 'quizOption',
+                      fields: [
+                        { name: 'label', title: 'טקסט אפשרות', type: 'string', validation: (Rule: any) => Rule.required() },
+                        { name: 'score', title: 'ניקוד (1-3)', type: 'number', validation: (Rule: any) => Rule.required() },
+                        { name: 'level', title: 'מזהה רמה (אופציונלי)', type: 'string' },
+                      ],
+                      preview: { select: { title: 'label', subtitle: 'score' } },
+                    },
+                  ],
+                },
+              ],
+              preview: { select: { title: 'prompt' } },
+            },
+          ],
+        },
+        {
           name: 'results',
-          title: 'תוצאות לפי התגובה של ההורה',
+          title: 'תוצאות הכלי / המבדק',
           type: 'array',
           of: [
             {
               type: 'object',
               name: 'interactiveResult',
               fields: [
-                { name: 'key', title: 'מזהה שמתחבר לאפשרות השנייה', type: 'string', validation: (Rule: any) => Rule.required() },
+                { name: 'key', title: 'מזהה תוצאה', type: 'string', validation: (Rule: any) => Rule.required() },
+                { name: 'badge', title: 'תגית רמה (אופציונלי)', type: 'string' },
+                { name: 'maxScore', title: 'ציון מקסימלי לרמה (למבדק מנוקד)', type: 'number' },
                 { name: 'title', title: 'כותרת התוצאה', type: 'string', validation: (Rule: any) => Rule.required() },
                 { name: 'text', title: 'הסבר קצר', type: 'text', rows: 3, validation: (Rule: any) => Rule.required() },
                 { name: 'nextStep', title: 'צעד קטן לרגע הבא', type: 'text', rows: 3, validation: (Rule: any) => Rule.required() },
                 { name: 'phrase', title: 'משפט שאפשר לומר', type: 'string', validation: (Rule: any) => Rule.required() },
+                { name: 'whatsappTag', title: 'תגית להודעת וואטסאפ (אופציונלי)', type: 'string' },
               ],
               preview: { select: { title: 'title' } },
             },
           ],
+        },
+        {
+          name: 'practicalExercise',
+          title: 'תרגיל מעשי במסך התוצאה (אופציונלי)',
+          type: 'object',
+          fields: [
+            { name: 'title', title: 'כותרת התרגיל', type: 'string' },
+            {
+              name: 'steps',
+              title: 'שלבי התרגיל',
+              type: 'array',
+              of: [
+                {
+                  type: 'object',
+                  name: 'exerciseStep',
+                  fields: [
+                    { name: 'title', title: 'כותרת צעד', type: 'string' },
+                    { name: 'text', title: 'הסבר צעד', type: 'text', rows: 2 },
+                  ],
+                },
+              ],
+            },
+            { name: 'vocabSwapTitle', title: 'כותרת טבלת החלפת שפה', type: 'string' },
+            {
+              name: 'vocabSwapRows',
+              title: 'שורות החלפת שפה',
+              type: 'array',
+              of: [
+                {
+                  type: 'object',
+                  name: 'vocabSwapRow',
+                  fields: [
+                    { name: 'labelSpeech', title: 'במקום שפת תיוג', type: 'string' },
+                    { name: 'essenceSpeech', title: 'שפת מהות ומסוגלות', type: 'string' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'whatsappMessagePrefix',
+          title: 'פתיח הודעת וואטסאפ מהתוצאה',
+          type: 'string',
         },
         {
           name: 'safetyTitle',
@@ -315,18 +441,38 @@ export default {
         { name: 'safetyText', title: 'טקסט הבהרה מקצועית', type: 'text', rows: 3 },
       ],
     },
+    {
+      name: 'seo',
+      title: 'SEO Override',
+      type: 'object',
+      group: 'seo',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        { name: 'title', title: 'Title Tag', type: 'string' },
+        { name: 'description', title: 'Meta Description', type: 'text', rows: 2 },
+      ],
+    },
+    { name: 'aiCitation', title: 'ציטוט AI (AEO)', type: 'text', rows: 2, group: 'seo' },
+    { name: 'aiContext', title: 'הקשר נוסף ל-AI', type: 'text', rows: 3, group: 'seo' },
+    { name: 'disambiguatingDescription', title: 'הבהרת תחום ל-AI', type: 'text', rows: 2, group: 'seo' },
+    { name: 'painTags', title: 'תגיות כאב (לזחלנים ו-AI)', type: 'array', of: [{ type: 'string' }], group: 'seo' },
+    { name: 'searchPhrases', title: 'שאילתות חיפוש', type: 'array', of: [{ type: 'string' }], group: 'seo' },
+    { name: 'relatedToMethod', title: 'קשור לשיטת מ.ס.ע', type: 'boolean', initialValue: false, group: 'seo' },
+    { name: 'contentUpdatedAt', title: 'תאריך עדכון תוכן', type: 'datetime', group: 'seo' },
   ],
 
   preview: {
     select: {
       title: 'title',
       subtitle: 'toolCategory',
+      language: 'language',
       media: 'mainImage',
     },
-    prepare({ title, subtitle, media }) {
-      const icons = { guide: '📖', quiz: '🧩', game: '🎮' }
+    prepare({ title, subtitle, language, media }: any) {
+      const icons: Record<string, string> = { guide: '📖', quiz: '🧩', game: '🎮', interactive: '🧭' }
+      const langBadge = language === 'en' ? '[EN] ' : ''
       return {
-        title,
+        title: `${langBadge}${title || ''}`,
         subtitle: subtitle ? `${icons[subtitle] ?? ''} ${subtitle}` : 'דף נחיתה',
         media,
       }

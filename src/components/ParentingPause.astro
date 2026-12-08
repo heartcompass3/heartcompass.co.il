@@ -11,96 +11,6 @@ import { buildWhatsAppHref } from '../lib/whatsapp'
 const { language = 'he' } = Astro.props
 const isEn = language === 'en'
 const t = (he: string, en: string) => isEn ? en : he
-const english = {
-  "title": "Parenting Pause: How can I stop an argument with my teen from escalating?",
-  "subtitle": "Your teen has slammed the door and you’re already on your way after them. Take a minute. Choose what happened and how it felt, then get one step to try and words you can use.",
-  "seoDescription": "A quick tool for parents of teens. Notice what happened and what it brought up for you, then choose how to pause the argument and return to the conversation.",
-  "interactiveTool": {
-    "eyebrow": "A minute before you respond",
-    "firstOptions": [
-      {
-        "_key": "opt1_1",
-        "key": "door_slam",
-        "label": "My teen slammed the door and went to their room"
-      },
-      {
-        "_key": "opt1_2",
-        "key": "hurtful_words",
-        "label": "My teen said something hurtful, like ‘You don’t understand anything’"
-      },
-      {
-        "_key": "opt1_3",
-        "key": "screens_ignore",
-        "label": "I tried to talk, but my teen kept their headphones on"
-      },
-      {
-        "_key": "opt1_4",
-        "key": "escalating_argument",
-        "label": "A conversation about bedtime, tidying up or chores turned into an argument"
-      }
-    ],
-    "firstQuestion": "What just happened?",
-    "results": [
-      {
-        "_key": "res_insult",
-        "key": "insult_unappreciated",
-        "nextStep": "Step away for a few minutes and say when you’ll come back. When you return, start with what you heard and how it landed.",
-        "phrase": "‘What you said hurt. Let’s take a break and talk again in half an hour.’",
-        "text": "A hurtful comment can turn a conversation about one issue into an argument about how your teen treats you. You can come back to both once you’re ready to talk.",
-        "title": "When their words hurt"
-      },
-      {
-        "_key": "res_fear",
-        "key": "fear_anxiety",
-        "nextStep": "If there’s no sign of immediate danger, tell your teen where you’ll be and give them a little space. If you’re still worried later, come back with one clear question.",
-        "phrase": "‘I’m in the living room if you want to talk. I’ll check in with you in a bit.’",
-        "text": "A closed door leaves plenty of room for your imagination. Notice what you know right now and what you’re worried might have happened.",
-        "title": "When worry makes you want answers"
-      },
-      {
-        "_key": "res_rage",
-        "key": "rage_overwhelm",
-        "nextStep": "Pause before you reply again. When you return, say plainly what hurt and what you’d like to happen next time.",
-        "phrase": "‘I want to hear what’s bothering you. Let’s take a break and come back when we can talk without hurting each other.’",
-        "text": "You can hold a boundary and pause the argument. When you come back, you can talk about what happened and how you speak to each other at home.",
-        "title": "When anger raises your voice"
-      },
-      {
-        "_key": "res_helpless",
-        "key": "helplessness_freeze",
-        "nextStep": "Suggest a time to talk again. You can leave a drink as a small gesture without expecting it to start a conversation right away.",
-        "phrase": "‘It seems hard to talk right now. I’ll check in with you after dinner.’",
-        "text": "After several attempts to talk, it’s easy to give up on the conversation altogether. You can leave the door open even if your teen isn’t ready to answer.",
-        "title": "When it feels like nothing helps"
-      }
-    ],
-    "safetyText": "This tool gives you a moment to pause and choose what to do next. If someone is at risk or the situation keeps reaching crisis point, seek professional support.",
-    "safetyTitle": "When you need more support",
-    "secondOptions": [
-      {
-        "_key": "opt2_1",
-        "key": "insult_unappreciated",
-        "label": "Hurt: ‘After everything I do for them’"
-      },
-      {
-        "_key": "opt2_2",
-        "key": "fear_anxiety",
-        "label": "Worry: ‘What if something’s wrong and I’m missing it?’"
-      },
-      {
-        "_key": "opt2_3",
-        "key": "rage_overwhelm",
-        "label": "Anger: ‘We can’t speak to each other like that in this house’"
-      },
-      {
-        "_key": "opt2_4",
-        "key": "helplessness_freeze",
-        "label": "Helplessness: ‘Nothing I say seems to help’"
-      }
-    ],
-    "secondQuestion": "What did it bring up for you?"
-  }
-}
 const fallback = {
   "title": "מפענח רגעי הפיצוץ: איך עוצרים לפני שמגיבים למתבגר?",
   "subtitle": "הדלת נטרקה ואתם כבר בדרך אחריו? קחו דקה. בחרו מה קרה ומה זה עורר בכם, וקבלו צעד אחד שאפשר לעשות עכשיו ומשפט שאפשר לומר.",
@@ -192,17 +102,21 @@ const fallback = {
     "secondQuestion": "מה התעורר בכם ברגע הזה?"
   }
 }
-const source = await sanity.fetch(`*[_id == "parent-conflict-pause"][0]{title, subtitle, seoDescription, interactiveTool, mainImage{crop, hotspot, asset}}`)
-const page = isEn ? english : source
-const heroImage = isEn && source?.mainImage?.asset
-  ? urlFor(source.mainImage).width(960).height(640).fit('crop').url()
+const previewToken = import.meta.env.VERCEL_ENV === 'preview' && process.env.SANITY_AUTH_TOKEN
+const client = previewToken
+  ? sanity.withConfig({ token: previewToken, perspective: 'drafts', useCdn: false })
+  : sanity
+const page = await client.fetch(
+  `*[_type == "landingPage" && slug.current == "parent-conflict-pause" && coalesce(language, "he") == $language][0]{
+    title, subtitle, toolTagline, seoDescription, cta, faqItems[]{question, answer}, interactiveTool, mainImage{alt, crop, hotspot, asset}
+  }`,
+  { language },
+)
+const heroImage = isEn && page?.mainImage?.asset
+  ? urlFor(page.mainImage).width(960).height(640).fit('crop').url()
   : undefined
-const imageAlt = 'A parent pauses with a hand on her chest at home'
-const questions = [
-  { question: 'When is this tool useful?', answer: 'Try it when a conversation is getting louder, your teen has walked away, or you can feel yourself about to repeat a demand. You can also use it after an argument to work out how to reopen the conversation.' },
-  { question: 'Does pausing mean I drop the boundary?', answer: 'You can keep the boundary and say when you’ll return to it. If a disagreement about screen time has turned into shouting, for example, set a time to talk again and come back to the original agreement.' },
-  { question: 'What will I get after answering?', answer: 'You’ll see a short explanation of what the moment may have brought up for you, one practical next step, and a sentence you can adapt. You can copy the sentence to keep it handy.' },
-]
+const imageAlt = page?.mainImage?.alt || 'A parent pauses with a hand on her chest at home'
+const questions = page?.faqItems ?? []
 const tool = page?.interactiveTool || fallback.interactiveTool
 const title = page?.title || fallback.title
 const description = page?.seoDescription || fallback.seoDescription
@@ -239,12 +153,12 @@ const labels = {
       {isEn ? (
         <ToolLandingHero
           title="Parenting Pause"
-          lead="What can you say when an argument with your teen is about to get worse?"
-          description="You called through the door twice. From inside came, “Leave me alone.” Before you call again, take a minute to notice what’s pushing you to respond. Two choices will give you one practical next step and words you can use."
+          lead={page?.toolTagline || 'What can you say when an argument with your teen is about to get worse?'}
+          description={page?.subtitle || ''}
           image={heroImage}
           imageAlt={imageAlt}
           actionHref="#parenting-pause-tool"
-          actionLabel="Try Parenting Pause"
+          actionLabel={page?.cta || 'Try Parenting Pause'}
         />
       ) : (
       <header class="text-center mb-10 md:mb-14">

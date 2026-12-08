@@ -1,0 +1,392 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from './Breadcrumbs.astro'
+import LanguageLink from './LanguageLink.astro'
+import site from '../content/pages/site.json'
+
+interface Props {
+  slug: string
+  pageData: any
+  language?: 'he' | 'en'
+}
+
+const { slug, pageData, language = 'he' } = Astro.props
+const isEn = language === 'en'
+const alternate = isEn ? 'he' : 'en'
+const tool = pageData.interactiveTool || {}
+const questions = tool.questions || []
+const results = tool.results || []
+const exercise = tool.practicalExercise || null
+
+const toolBasePath = isEn ? `/en/tools/${slug}` : `/tools/${slug}`
+const guideBasePath = isEn ? `/en/guide/${slug}` : `/guide/${slug}`
+const toolsIndexPath = isEn ? '/en/tools' : '/tools'
+
+const publishedCounterpart = (pageData.translations ?? []).find(
+  (t: { language?: string; slug?: { current?: string } }) =>
+    (t.language || 'he') === alternate && t.slug?.current,
+)
+const counterpartGuidePath = publishedCounterpart
+  ? alternate === 'en'
+    ? `/en/guide/${publishedCounterpart.slug.current}`
+    : `/guide/${publishedCounterpart.slug.current}`
+  : null
+
+const canonical = new URL(toolBasePath, site.siteUrl).href
+const languageLinks = counterpartGuidePath
+  ? [
+      { language, href: canonical },
+      { language: alternate, href: new URL(counterpartGuidePath, site.siteUrl).href },
+    ]
+  : []
+
+const brand = isEn ? 'Heart Compass' : site.brand
+const title = pageData.seo?.title || `${pageData.title} | ${brand}`
+const description = String(pageData.seo?.description || pageData.seoDescription || pageData.subtitle || '').trim()
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  url: canonical,
+  inLanguage: language,
+  name: pageData.title,
+  description,
+  ...(pageData.aiCitation ? { abstract: pageData.aiCitation } : {}),
+  ...(pageData.disambiguatingDescription || pageData.aiContext
+    ? { disambiguatingDescription: pageData.disambiguatingDescription || pageData.aiContext }
+    : {}),
+  ...(pageData.painTags?.length ? { keywords: pageData.painTags } : {}),
+}
+
+const ui = {
+  toolsLabel: isEn ? 'Tools & Guides' : 'כלים ומדריכים',
+  questionLabel: isEn ? 'Question' : 'שאלה',
+  ofLabel: isEn ? 'of' : 'מתוך',
+  startLabel: isEn ? 'Start the assessment' : 'התחלת המבדק',
+  backLabel: isEn ? 'Back to previous question' : 'חזרה לשאלה הקודמת',
+  resultLabel: isEn ? 'Your result' : 'התוצאה שלכם',
+  nextStepHeading: isEn ? 'Recommended focus' : 'הצעד הבא',
+  anchorHeading: isEn ? 'A steady-adult anchor sentence' : 'משפט עוגן מעמדת הבוגר המוביל',
+  contactCta: isEn ? 'Talk through your result with Yossi on WhatsApp' : 'התייעצו עם יוסי בוואטסאפ על התוצאה שלכם',
+  downloadPdf: isEn ? 'Download the practical workbook (PDF)' : 'הורדת מדריך העבודה המעשי (PDF)',
+  shareLabel: isEn ? 'Copy your result' : 'העתקת התוצאה',
+  copiedLabel: isEn ? 'Result copied.' : 'התוצאה הועתקה.',
+  copyErrorLabel: isEn
+    ? 'Could not copy automatically. You can select and copy the text on screen.'
+    : 'לא הצלחנו להעתיק אוטומטית. אפשר לסמן ולהעתיק מהמסך.',
+  retryLabel: isEn ? 'Take the assessment again' : 'מילוי המבדק מחדש',
+  labelSpeechCol: isEn ? 'Instead of labeling language' : 'במקום שפת תיוג',
+  essenceSpeechCol: isEn ? 'Essence & capability language' : 'שפת מהות ומסוגלות',
+}
+---
+
+<BaseLayout
+  language={language}
+  title={title}
+  description={description}
+  canonical={canonical}
+  languageLinks={languageLinks}
+  schema={[schema]}
+>
+  <section class="bg-background px-4 py-12 md:py-20 min-h-screen">
+    <div class="mx-auto max-w-3xl">
+      <Breadcrumbs
+        language={language}
+        items={[
+          { name: ui.toolsLabel, href: toolsIndexPath },
+          { name: pageData.title, href: canonical },
+        ]}
+      />
+      {counterpartGuidePath && (
+        <div class="mb-4 flex justify-end">
+          <LanguageLink href={counterpartGuidePath} language={alternate} />
+        </div>
+      )}
+
+      <div
+        id="sanity-quiz-tool"
+        data-questions={JSON.stringify(questions)}
+        data-results={JSON.stringify(results)}
+        data-ui={JSON.stringify(ui)}
+        data-wa-phone={site.whatsAppPhone}
+        data-wa-prefix={tool.whatsappMessagePrefix || (isEn ? 'Hi Yossi, I completed the assessment and my result was:' : 'היי יוסי, מילאתי את המבדק ויצאה לי התוצאה:')}
+        data-guide-url={new URL(guideBasePath, site.siteUrl).href}
+        data-title={pageData.title}
+        class="rounded-[2.25rem] border border-primary/10 bg-white p-6 shadow-elegant md:p-10 text-primary"
+      >
+        {tool.eyebrow && <p class="mb-3 text-sm font-black uppercase tracking-wide text-accent">{tool.eyebrow}</p>}
+        <h1 class="mb-4 text-3xl font-black font-display md:text-4xl leading-tight">{pageData.title}</h1>
+
+        <div data-intro>
+          {pageData.subtitle && <p class="mb-6 text-lg leading-relaxed text-primary/80">{pageData.subtitle}</p>}
+          <button type="button" data-start class="quiz-action">{pageData.cta || ui.startLabel}</button>
+        </div>
+
+        <div data-question hidden>
+          <div class="mb-6 flex items-center gap-3">
+            <progress class="h-2 flex-1 overflow-hidden rounded-full accent-accent" value="1" max={questions.length || 1} aria-label={ui.questionLabel}></progress>
+            <p class="text-sm font-bold text-primary/80 whitespace-nowrap" data-counter></p>
+          </div>
+          <h2 class="mb-5 text-2xl font-bold leading-snug" tabindex="-1" data-prompt></h2>
+          <div class="grid gap-3" data-options></div>
+          <button type="button" data-back class="mt-6 text-sm font-semibold text-primary/65 underline" hidden>
+            {ui.backLabel}
+          </button>
+        </div>
+
+        <div data-result hidden aria-live="polite">
+          <p class="mb-2 text-sm font-bold uppercase tracking-wide text-primary/60">{ui.resultLabel}</p>
+          <span class="mb-4 inline-block rounded-full border px-4 py-1.5 text-sm font-bold" data-badge></span>
+          <h2 class="mb-4 text-3xl font-black font-display leading-snug" tabindex="-1" data-result-title></h2>
+
+          <div class="mb-6 rounded-2xl border border-primary/10 bg-background/70 p-5 md:p-6">
+            <p class="mb-4 leading-relaxed text-primary/85" data-description></p>
+            <p class="font-semibold leading-relaxed text-primary" data-focus></p>
+          </div>
+
+          {exercise && (
+            <div class="mb-6 rounded-2xl border border-primary/15 bg-[#f3f8f8] p-5 md:p-6">
+              {exercise.title && <h3 class="mb-4 text-xl font-black font-display text-primary">{exercise.title}</h3>}
+              {exercise.steps?.length > 0 && (
+                <ul class="space-y-3 text-primary/85 leading-relaxed">
+                  {exercise.steps.map((step: { title?: string; text?: string }) => (
+                    <li>
+                      {step.title && <strong class="text-primary">{step.title}: </strong>}
+                      <span>{step.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {exercise.vocabSwapRows?.length > 0 && (
+                <>
+                  {exercise.vocabSwapTitle && <h4 class="mt-6 mb-3 text-base font-black text-primary">{exercise.vocabSwapTitle}</h4>}
+                  <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-sm">
+                      <thead>
+                        <tr class="bg-white text-primary">
+                          <th class="border border-primary/15 px-3 py-2 text-start font-bold">{ui.labelSpeechCol}</th>
+                          <th class="border border-primary/15 px-3 py-2 text-start font-bold">{ui.essenceSpeechCol}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {exercise.vocabSwapRows.map((row: { labelSpeech?: string; essenceSpeech?: string }) => (
+                          <tr class="bg-white/70">
+                            <td class="border border-primary/15 px-3 py-2 text-primary/75">{row.labelSpeech}</td>
+                            <td class="border border-primary/15 px-3 py-2 font-medium text-primary">{row.essenceSpeech}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          <div class="mb-6 rounded-2xl border-s-4 border-accent bg-accent/10 p-5">
+            <p class="mb-1 text-sm font-bold text-accent">{ui.anchorHeading}</p>
+            <p class="text-lg font-bold leading-relaxed text-primary" data-phrase></p>
+          </div>
+
+          <div class="mb-5 grid gap-3 sm:grid-cols-2">
+            <a
+              data-wa-link
+              href={`https://wa.me/${site.whatsAppPhone}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#25d366] px-5 py-3 text-center font-bold text-white shadow hover:bg-[#20bd5a] transition"
+            >
+              {ui.contactCta}
+            </a>
+            {pageData.pdfUrl && (
+              <a
+                href={pageData.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                class="inline-flex min-h-12 items-center justify-center rounded-2xl border-2 border-primary bg-white px-5 py-3 text-center font-bold text-primary hover:bg-primary/5 transition"
+              >
+                {ui.downloadPdf}
+              </a>
+            )}
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" data-share class="quiz-option">{ui.shareLabel}</button>
+            <button type="button" data-retry class="quiz-option">{ui.retryLabel}</button>
+          </div>
+          <p data-status role="status" class="mt-3 text-sm text-primary/70"></p>
+        </div>
+      </div>
+
+      {(tool.safetyTitle || tool.safetyText) && (
+        <aside class="mt-8 rounded-3xl border border-primary/10 bg-white p-6 text-start">
+          {tool.safetyTitle && <h2 class="mb-2 text-lg font-black text-primary font-display">{tool.safetyTitle}</h2>}
+          {tool.safetyText && <p class="text-sm leading-relaxed text-primary/75">{tool.safetyText}</p>}
+        </aside>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .quiz-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    background: #153d45;
+    color: white;
+    font-weight: 700;
+  }
+  .quiz-option,
+  [data-options] :global(button) {
+    min-height: 48px;
+    border: 1.5px solid #153d4530;
+    border-radius: 0.9rem;
+    padding: 0.85rem 1.1rem;
+    text-align: start;
+    line-height: 1.5;
+    font-weight: 500;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .quiz-option:hover,
+  [data-options] :global(button:hover) {
+    background: #f5efe3;
+    border-color: #153d45;
+  }
+  .badge-0 {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+  .badge-1 {
+    background: #fefce8;
+    color: #854d0e;
+    border-color: #fef08a;
+  }
+  .badge-2 {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#sanity-quiz-tool')
+  if (root?.dataset.questions && root?.dataset.results) {
+    const questions = JSON.parse(root.dataset.questions)
+    const results = JSON.parse(root.dataset.results)
+    const ui = JSON.parse(root.dataset.ui || '{}')
+    const intro = root.querySelector<HTMLElement>('[data-intro]')!
+    const questionBox = root.querySelector<HTMLElement>('[data-question]')!
+    const progress = root.querySelector<HTMLProgressElement>('progress')!
+    const counter = root.querySelector<HTMLElement>('[data-counter]')!
+    const prompt = root.querySelector<HTMLElement>('[data-prompt]')!
+    const options = root.querySelector<HTMLElement>('[data-options]')!
+    const backBtn = root.querySelector<HTMLButtonElement>('[data-back]')!
+    const resultBox = root.querySelector<HTMLElement>('[data-result]')!
+    const badgeEl = root.querySelector<HTMLElement>('[data-badge]')!
+    const resultTitle = root.querySelector<HTMLElement>('[data-result-title]')!
+    const descEl = root.querySelector<HTMLElement>('[data-description]')!
+    const focusEl = root.querySelector<HTMLElement>('[data-focus]')!
+    const phraseEl = root.querySelector<HTMLElement>('[data-phrase]')!
+    const waLink = root.querySelector<HTMLAnchorElement>('[data-wa-link]')!
+    const statusEl = root.querySelector<HTMLElement>('[data-status]')!
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-start]')!
+
+    const answers: number[] = []
+    let currentIndex = 0
+    let shareSummary = ''
+
+    function renderQuestion() {
+      const q = questions[currentIndex]
+      counter.textContent = `${ui.questionLabel} ${currentIndex + 1} ${ui.ofLabel} ${questions.length}`
+      progress.value = currentIndex + 1
+      prompt.textContent = q.prompt
+      backBtn.hidden = currentIndex === 0
+
+      options.replaceChildren(
+        ...(q.options || []).map((opt: { label: string; score: number }) => {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.textContent = opt.label
+          btn.addEventListener('click', () => selectOption(Number(opt.score || 1)))
+          return btn
+        }),
+      )
+      prompt.focus()
+    }
+
+    function selectOption(score: number) {
+      answers[currentIndex] = score
+      currentIndex++
+      if (currentIndex < questions.length) {
+        renderQuestion()
+        return
+      }
+      showResult()
+    }
+
+    function showResult() {
+      const total = answers.reduce((sum, v) => sum + v, 0)
+      const sorted = [...results].sort((a, b) => (a.maxScore ?? 999) - (b.maxScore ?? 999))
+      let outcomeIndex = sorted.findIndex((r) => total <= (r.maxScore ?? 999))
+      if (outcomeIndex === -1) outcomeIndex = Math.max(0, sorted.length - 1)
+      const outcome = sorted[outcomeIndex] || {}
+
+      badgeEl.className = `mb-4 inline-block rounded-full border px-4 py-1.5 text-sm font-bold badge-${Math.min(2, outcomeIndex)}`
+      badgeEl.textContent = outcome.badge || outcome.title || ''
+      resultTitle.textContent = outcome.title || ''
+      descEl.textContent = outcome.text || ''
+      focusEl.textContent = outcome.nextStep || ''
+      phraseEl.textContent = outcome.phrase || ''
+
+      const tag = outcome.whatsappTag || outcome.badge || outcome.title || ''
+      const waMsg = `${root!.dataset.waPrefix} ${tag}`
+      waLink.href = `https://wa.me/${root!.dataset.waPhone}?text=${encodeURIComponent(waMsg)}`
+      shareSummary = `${root!.dataset.title}\n${outcome.badge || outcome.title}\n${root!.dataset.guideUrl}`
+
+      questionBox.hidden = true
+      resultBox.hidden = false
+      resultTitle.focus()
+    }
+
+    startBtn.addEventListener('click', () => {
+      answers.length = 0
+      currentIndex = 0
+      statusEl.textContent = ''
+      intro.hidden = true
+      resultBox.hidden = true
+      questionBox.hidden = false
+      renderQuestion()
+    })
+
+    backBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--
+        renderQuestion()
+      }
+    })
+
+    root.querySelector<HTMLButtonElement>('[data-retry]')!.addEventListener('click', () => {
+      answers.length = 0
+      currentIndex = 0
+      statusEl.textContent = ''
+      resultBox.hidden = true
+      questionBox.hidden = false
+      renderQuestion()
+    })
+
+    root.querySelector<HTMLButtonElement>('[data-share]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareSummary)
+        statusEl.textContent = ui.copiedLabel
+      } catch {
+        statusEl.textContent = ui.copyErrorLabel
+      }
+    })
+  }
+</script>

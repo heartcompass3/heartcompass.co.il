@@ -85,6 +85,8 @@ export const GET: APIRoute = async () => {
     landingPages = await sanity.fetch(`
       *[_type == "landingPage" && defined(slug.current) && !(slug.current match "http*") && slug.current != "parent-conflict-pause"]{
         "slug": slug.current,
+        language,
+        "hasQuestions": count(interactiveTool.questions) > 0,
         _updatedAt
       }
     `)
@@ -151,7 +153,10 @@ export const GET: APIRoute = async () => {
   addDocs(articles.filter((a: any) => a.language === 'en'), '/en/articles/')
   addDocs(pages, '/')
   addDocs(pains, '/pain/')
-  addDocs(landingPages, '/guide/')
+  addDocs(landingPages.filter((l: any) => !l.language || l.language === 'he'), '/guide/')
+  addDocs(landingPages.filter((l: any) => l.language === 'en'), '/en/guide/')
+  addDocs(landingPages.filter((l: any) => (!l.language || l.language === 'he') && l.hasQuestions), '/tools/')
+  addDocs(landingPages.filter((l: any) => l.language === 'en' && l.hasQuestions), '/en/tools/')
 
   // דה-דופ: שומרים על ה-lastmod החדש ביותר לכל כתובת (עם התמונות שלה).
   const byLoc = new Map<string, Entry>()

@@ -1,0 +1,77 @@
+---
+import { sanity } from '../../../../lib/sanity'
+import site from '../../../../content/pages/site.json'
+import '../../../../styles/global.css'
+
+const { slug } = Astro.params
+let pdfUrl: string | null = null
+
+if (slug) {
+  const guideData = await sanity.fetch(
+    `*[_type == "landingPage" && coalesce(language, "he") == "en" && slug.current == $slug][0]{ "pdfUrl": leadMagnet.asset->url }`,
+    { slug },
+  )
+  pdfUrl = guideData?.pdfUrl ?? null
+}
+---
+
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Thank you - Your guide is ready | Heart Compass</title>
+  <link rel="preload" href="/fonts/Assistant-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Assistant';
+      src: url('/fonts/Assistant-Variable.woff2') format('woff2-variations'), url('/fonts/Assistant-Variable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+  </style>
+  <script is:inline src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-['Assistant',sans-serif] antialiased">
+  <main class="min-h-screen flex items-center justify-center p-6 text-center">
+    <div class="max-w-xl w-full bg-white p-12 rounded-3xl shadow-xl border border-slate-100">
+      <div class="mb-8 flex justify-center text-green-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+
+      <h1 class="text-3xl font-bold mb-6 italic text-slate-900">You’re all set</h1>
+      <p class="text-xl text-slate-600 mb-10 leading-relaxed">Your workbook is ready to download below.</p>
+
+      {pdfUrl ? (
+        <a
+          href={pdfUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          download="heart-compass-guide.pdf"
+          class="inline-block w-full bg-slate-900 hover:bg-black text-white font-bold text-xl py-5 rounded-xl transition-all shadow-lg mb-12 cursor-pointer"
+        >
+          Download the Guide (PDF)
+        </a>
+      ) : (
+        <div class="p-6 bg-red-50 text-red-700 border border-red-200 rounded-xl mb-12 font-bold">
+          The guide file is currently being updated. Please contact us on WhatsApp if you need a direct copy.
+        </div>
+      )}
+
+      <div class="border-t border-slate-100 pt-8">
+        <p class="text-slate-400 mb-6 text-sm italic">Stay in touch:</p>
+        <div class="flex justify-center gap-10">
+          <a href={`https://wa.me/${site.whatsAppPhone}`} target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-green-500 transition-all scale-110">
+            WhatsApp
+          </a>
+          <a href="https://www.heartcompass.co.il/en" class="text-slate-600 hover:text-slate-900 transition-all scale-110">
+            Heart Compass Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -320,7 +320,7 @@ export const PAINS_LIST_QUERY = /* groq */ `
 `
 
 export const TOOLS_QUERY = /* groq */ `
-*[_type == "landingPage" && defined(toolCategory)]
+*[_type == "landingPage" && defined(toolCategory) && coalesce(language, "he") == "he"]
 | order(coalesce(toolOrder, 99) asc)
 {
   _id,
@@ -333,5 +333,25 @@ export const TOOLS_QUERY = /* groq */ `
   directToTool,
   "hasLanding": count(content) > 0,
   "imageUrl": mainImage.asset->url,
+}
+`
+
+export const TOOLS_BY_LANGUAGE_QUERY = /* groq */ `
+*[_type == "landingPage" && defined(toolCategory) && coalesce(language, "he") == $language]
+| order(coalesce(toolOrder, 99) asc)
+{
+  _id,
+  language,
+  title,
+  slug,
+  toolCategory,
+  toolTagline,
+  externalUrl,
+  internalToolPath,
+  directToTool,
+  "hasLanding": count(content) > 0,
+  "hasQuestions": count(interactiveTool.questions) > 0,
+  "imageUrl": mainImage.asset->url,
+  "imageAlt": mainImage.alt,
 }
 `

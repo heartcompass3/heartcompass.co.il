@@ -15,8 +15,8 @@ const english = language === 'en';
 const alternate = english ? 'he' : 'en';
 const parentQuizCopy = quizCopy[language as QuizLanguage];
 
-// Meta description (Bing/Google): seoDescription → subtitle fallback, capped ~160 chars on a word boundary
-const rawDescription = String(pageData.seoDescription || pageData.subtitle || '')
+// Meta description (Bing/Google): seo.description -> seoDescription -> subtitle fallback, capped ~160 chars
+const rawDescription = String(pageData.seo?.description || pageData.seoDescription || pageData.subtitle || '')
   .replace(/\s+/g, ' ')
   .trim();
 const metaDescription =
@@ -24,27 +24,79 @@ const metaDescription =
     ? rawDescription
     : rawDescription.slice(0, 157).replace(/\s+\S*$/, '') + '…';
 
+const pageTitle = pageData.seo?.title || `${pageData.title} | ${english ? 'Heart Compass' : 'מצפן הלב'}`;
 const ogTitle = `${pageData.title} | ${english ? 'Heart Compass' : 'מצפן הלב'}`;
 const siteUrl = 'https://www.heartcompass.co.il';
-const canonicalUrl = new URL(isParentQuiz ? quizGuide[language] : `/guide/${slug}`, siteUrl).href;
-const alternateUrl = new URL(quizGuide[alternate], siteUrl).href;
-const quizSchema = isParentQuiz ? {
-  '@context': 'https://schema.org', '@type': 'WebPage',
-  name: pageData.title, description: metaDescription, url: canonicalUrl, inLanguage: language,
-  abstract: parentQuizCopy.abstract, disambiguatingDescription: parentQuizCopy.context,
-  keywords: parentQuizCopy.keywords,
-} : null;
+const guidePathFor = (lang: QuizLanguage, targetSlug: string) =>
+  lang === 'en' ? `/en/guide/${targetSlug}` : `/guide/${targetSlug}`;
 
-// כאן הקסם: אנחנו שולחים את הגולש לדף התודה בתוספת מזהה המדריך הספציפי
-const nextUrl = `/guide/thanks/${slug}`;
+const publishedCounterpart = (pageData.translations ?? []).find(
+  (t: { language?: string; slug?: { current?: string } }) =>
+    (t.language || 'he') === alternate && t.slug?.current,
+);
+const counterpartPath = isParentQuiz
+  ? quizGuide[alternate]
+  : publishedCounterpart
+  ? guidePathFor(alternate, publishedCounterpart.slug.current)
+  : null;
 
-// סינון בולטים ריקים — מחרוזת ריקה בסאניטי לא תציג וי בלי טקסט
+const canonicalUrl = new URL(
+  isParentQuiz ? quizGuide[language] : guidePathFor(language, slug),
+  siteUrl,
+).href;
+const alternateUrl = counterpartPath ? new URL(counterpartPath, siteUrl).href : null;
+const showBilingualControls = isParentQuiz || Boolean(alternateUrl);
+
+const pageSchema = isParentQuiz
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageData.title,
+      description: metaDescription,
+      url: canonicalUrl,
+      inLanguage: language,
+      abstract: parentQuizCopy.abstract,
+      disambiguatingDescription: parentQuizCopy.context,
+      keywords: parentQuizCopy.keywords,
+    }
+  : pageData.aiCitation || pageData.aiContext
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageData.title,
+      description: metaDescription,
+      url: canonicalUrl,
+      inLanguage: language,
+      ...(pageData.aiCitation ? { abstract: pageData.aiCitation } : {}),
+      ...(pageData.disambiguatingDescription || pageData.aiContext
+        ? { disambiguatingDescription: pageData.disambiguatingDescription || pageData.aiContext }
+        : {}),
+      ...(pageData.painTags?.length ? { keywords: pageData.painTags } : {}),
+    }
+  : null;
+
+const hasSanityQuiz = Boolean(pageData.interactiveTool?.questions?.length);
+const internalQuizTarget = english ? `/en/tools/${slug}` : `/tools/${slug}`;
+const nextUrl = english ? `/en/guide/thanks/${slug}` : `/guide/thanks/${slug}`;
+
 const bullets = (pageData.bullets ?? []).filter((b: string) => b && b.trim());
 
 const isToolLanding =
-  isParentQuiz || !!pageData.externalUrl && ['quiz', 'game'].includes(pageData.toolCategory);
+  isParentQuiz ||
+  hasSanityQuiz ||
+  Boolean(pageData.internalToolPath) ||
+  (Boolean(pageData.externalUrl) && ['quiz', 'game', 'interactive'].includes(pageData.toolCategory));
 
-// ─── FAQPage Schema — רק אם יש שאלות ────────────────────────────
+const redirectTarget = isParentQuiz
+  ? quizPath[language]
+  : hasSanityQuiz
+  ? internalQuizTarget
+  : pageData.internalToolPath
+  ? pageData.internalToolPath
+  : isToolLanding
+  ? pageData.externalUrl
+  : nextUrl;
+
 const faqSchema = pageData.faqItems?.length > 0
   ? {
       '@context': 'https://schema.org',
@@ -58,18 +110,37 @@ const faqSchema = pageData.faqItems?.length > 0
         },
       })),
     }
-  : null
+  : null;
+
+const navLanguageLinks = alternateUrl ? [{ language: alternate, href: alternateUrl }] : [];
+const defaultCta = english
+  ? isToolLanding
+    ? 'Start now →'
+    : 'Send me the guide →'
+  : isToolLanding
+  ? 'התחילו עכשיו וקבלו את המפה ←'
+  : 'שלחו לי את המדריך ←';
+const defaultTrust = english
+  ? 'Your details are kept confidential. No spam.'
+  : 'הפרטים שלך נשמרים בדיסקרטיות מלאה. ללא ספאם.';
+const subjectPrefix = english
+  ? isToolLanding
+    ? `Tool access: ${pageData.title}`
+    : `Guide request: ${pageData.title}`
+  : isToolLanding
+  ? `כניסה לכלי/מפה: ${pageData.title}`
+  : `בקשה למדריך: ${pageData.title}`;
 ---
 
 <html lang={language} dir={english ? "ltr" : "rtl"}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{ogTitle}</title>
+  <title>{pageTitle}</title>
   {metaDescription && <meta name="description" content={metaDescription} />}
   <link rel="canonical" href={canonicalUrl} />
-  {isParentQuiz && <link rel="alternate" hreflang={language} href={canonicalUrl} />}
-  {isParentQuiz && <link rel="alternate" hreflang={alternate} href={alternateUrl} />}
+  {showBilingualControls && alternateUrl && <link rel="alternate" hreflang={language} href={canonicalUrl} />}
+  {showBilingualControls && alternateUrl && <link rel="alternate" hreflang={alternate} href={alternateUrl} />}
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content={english ? "en_US" : "he_IL"} />
@@ -90,19 +161,27 @@ const faqSchema = pageData.faqItems?.length > 0
   </style>
   <script is:inline src="https://cdn.tailwindcss.com"></script>
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
-  {quizSchema && <script type="application/ld+json" set:html={JSON.stringify(quizSchema)} />}
+  {pageSchema && <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />}
   <Tracking />
 </head>
 <body class="bg-slate-50 text-slate-900 font-['Assistant',sans-serif] antialiased">
-  {english && <Navigation language={language} languageLinks={[{ language: alternate, href: alternateUrl }]} />}
+  {english && <Navigation language={language} languageLinks={navLanguageLinks} />}
 
   <main class="min-h-screen flex flex-col items-center justify-center gap-12 p-4 md:p-8">
-    {isParentQuiz && <div class="flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
-      <Breadcrumbs language={language} items={[{name: parentQuizCopy.tools, href: quizTools[language]}, {name: pageData.title, href: canonicalUrl}]} />
-      <LanguageLink href={quizGuide[alternate]} language={alternate} />
-    </div>}
-    <div class="max-w-6xl w-full bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row border border-slate-100 text-start font-['Assistant']">
+    {(english || showBilingualControls) && (
+      <div class="flex w-full max-w-6xl flex-wrap items-center justify-between gap-4">
+        <Breadcrumbs
+          language={language}
+          items={[
+            { name: parentQuizCopy.tools, href: quizTools[language] },
+            { name: pageData.title, href: canonicalUrl },
+          ]}
+        />
+        {counterpartPath && <LanguageLink href={counterpartPath} language={alternate} />}
+      </div>
+    )}
 
+    <div class="max-w-6xl w-full bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row border border-slate-100 text-start font-['Assistant']">
       <div class="w-full lg:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center order-2 lg:order-1">
         <header class="mb-10">
           <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight italic">{pageData.title}</h1>
@@ -135,24 +214,27 @@ const faqSchema = pageData.faqItems?.length > 0
         <section class="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-100">
           <ToolAccessForm
             language={language}
-            redirectTo={isParentQuiz ? quizPath[language] : isToolLanding ? pageData.externalUrl : nextUrl}
-            subject={isToolLanding ? `כניסה לכלי/מפה: ${pageData.title}` : `בקשה למדריך: ${pageData.title}`}
+            redirectTo={redirectTarget}
+            subject={subjectPrefix}
             toolCategory={pageData.toolCategory || (isToolLanding ? 'tool' : 'guide')}
-            newsletterConsentText={isParentQuiz ? pageData.newsletterConsentText : undefined}
-            cta={pageData.cta || (isToolLanding ? 'התחילו עכשיו וקבלו את המפה ←' : 'שלחו לי את המדריך ←')}
-            trustText={pageData.trustText || 'הפרטים שלך נשמרים בדיסקרטיות מלאה. ללא ספאם.'}
+            newsletterConsentText={(isParentQuiz || english) ? pageData.newsletterConsentText : undefined}
+            cta={pageData.cta || defaultCta}
+            trustText={pageData.trustText || defaultTrust}
           />
         </section>
       </div>
 
       {pageData.imageUrl && (
         <div class="w-full lg:w-1/2 bg-slate-100 order-1 lg:order-2 relative h-64 lg:h-auto">
-          <img src={pageData.imageUrl} alt={isParentQuiz ? 'איור לשאלון על תגובות הורים ברגעי מתח בבית' : pageData.title} class="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={pageData.imageUrl}
+            alt={pageData.imageAlt || (isParentQuiz ? 'איור לשאלון על תגובות הורים ברגעי מתח בבית' : pageData.title)}
+            class="absolute inset-0 w-full h-full object-cover"
+          />
         </div>
       )}
     </div>
 
-    {/* ─── שאלות נפוצות (אופציונלי) ──────────────────────────── */}
     {pageData.faqItems?.length > 0 && (
       <section class="max-w-3xl w-full text-start font-['Assistant']">
         <h2 class="text-3xl font-bold text-slate-900 mb-8 text-center">{english ? 'Frequently asked questions' : 'שאלות נפוצות'}</h2>
@@ -171,7 +253,6 @@ const faqSchema = pageData.faqItems?.length > 0
         </div>
       </section>
     )}
-    {/* ───────────────────────────────────────────────────────── */}
     <p class="mt-8 text-center text-slate-600">{english ? 'Coaching sessions with Yossi take place on Zoom and last 60 minutes.' : 'מפגשי האימון עם יוסי מתקיימים אונליין בזום ונמשכים 60 דקות.'}</p>
   </main>
   <CookieBanner language={language} />

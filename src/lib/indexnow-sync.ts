@@ -59,7 +59,13 @@ function pageUrl(doc: Doc, base: string) {
     case 'landingPage':
       return (
         base +
-        (encoded === 'parent-conflict-pause' ? '/tools/' : '/guide/') +
+        (en
+          ? encoded === 'parent-conflict-pause'
+            ? '/en/tools/'
+            : '/en/guide/'
+          : encoded === 'parent-conflict-pause'
+          ? '/tools/'
+          : '/guide/') +
         encoded
       )
     default:
