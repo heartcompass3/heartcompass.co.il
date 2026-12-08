@@ -81,7 +81,7 @@ const components = {
       const original = value?.href || '#'
       const href = resolveLink?.(original) ?? original
       const internal = href.startsWith('#') || /^\/(?!\/)/.test(href) || href.startsWith(`${site.siteUrl}/`)
-      const target = internalLinksInSameTab && internal ? '' : ' target="_blank" rel="noopener"'
+      const target = internalLinksInSameTab && internal && !value?.blank ? '' : ' target="_blank" rel="noopener"'
       return `<a href="${href}"${target}>${children}</a>`
     },
   },
