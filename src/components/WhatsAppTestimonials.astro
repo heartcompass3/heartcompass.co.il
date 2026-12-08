@@ -51,7 +51,7 @@ const {
                 <span class="text-xs font-black tracking-wide text-emerald-900 bg-white/80 dark:bg-emerald-900/60 px-3 py-1 rounded-full border border-emerald-600/10">
                   {item.context}
                 </span>
-                <span class="text-[11px] text-emerald-900/60 font-mono">
+                <span class="text-[11px] text-emerald-900 dark:text-emerald-200 font-mono">
                   {item.time || (isEn ? 'Incoming message' : 'הודעה נכנסת')}
                 </span>
               </div>
@@ -60,10 +60,10 @@ const {
               "{item.text}"
             </p>
           </div>
-          <div class="mt-5 pt-3 flex items-center justify-between text-emerald-800/70 text-xs border-t border-emerald-700/10">
+          <div class="mt-5 pt-3 flex items-center justify-between text-emerald-900 dark:text-emerald-200 text-xs border-t border-emerald-700/10">
             <span class="font-medium">{item.role || (isEn ? 'WhatsApp message' : 'מתוך וואטסאפ')}</span>
             <div class="flex items-center gap-1 text-emerald-600">
-              <span class="text-[11px] font-mono">{isEn ? 'Read' : 'נקרא'}</span>
+              <span class="text-[11px] font-mono text-emerald-900 dark:text-emerald-200">{isEn ? 'Read' : 'נקרא'}</span>
               <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="m9.5 12.75 3.5 3.5 6.5-9.75"/>
