@@ -54,6 +54,32 @@ test('English signup persists the language and redirects to the English thank-yo
   assert.match(JSON.parse(calls[0].options.body).html, /en/)
 })
 
+test('game registration saves the contact in its language before continuing to the matching demo', async () => {
+  for (const language of ['he', 'en']) {
+    const next = `https://roadmap-zeta-ten.vercel.app/demo?lang=${language}`
+    const { response, calls } = await submit({ consent: 'yes', language, phone: '0500000000', tool_category: 'game', _next: next }, () => Response.json({ id: 'test-id' }))
+    assert.equal(response.status, 302)
+    assert.equal(response.headers.get('location'), `${next}#hc-newsletter-registered`)
+    assert.deepEqual(calls.map(c => new URL(c.url).pathname), ['/emails', '/contacts'])
+    assert.deepEqual(JSON.parse(calls[1].options.body).properties, { preferred_language: language })
+    assert.match(JSON.parse(calls[0].options.body).html, /0500000000/)
+  }
+})
+
+test('game destinations cannot bypass consent, failed registration or the redirect allowlist', async () => {
+  const next = 'https://roadmap-zeta-ten.vercel.app/demo?lang=en'
+  const noConsent = await submit({ language: 'en', tool_category: 'game', _next: next }, () => { throw new Error('External call without consent') })
+  assert.equal(noConsent.response.status, 400)
+  assert.equal(noConsent.calls.length, 0)
+  const failed = await submit({ consent: 'yes', language: 'en', tool_category: 'game', _next: next }, url => url.endsWith('/contacts') ? Response.json({}, {status: 503}) : Response.json({id:'ok'}))
+  assert.equal(failed.response.status, 502)
+  assert.equal(failed.response.headers.get('location'), null)
+  for (const invalid of [next + '&redirect=https://example.test', next.replace('lang=en', 'lang=he'), next.replace('.app/', '.app.evil.test/'), 'https://example.test/demo?lang=en']) {
+    const { response } = await submit({consent:'yes', language:'en', tool_category:'game', _next:invalid}, () => Response.json({id:'ok'}))
+    assert.equal(response.headers.get('location'), '/en/thank-you')
+  }
+})
+
 test('English validation and external-service failures render English errors', async () => {
   const noConsent = await submit({ language: 'en' }, () => { throw new Error('Must not call external services') })
   assert.equal(noConsent.response.status, 400)
@@ -165,3 +191,4 @@ test('contact inquiry without privacy_ack is rejected in the form language', asy
   assert.equal(calls.length, 0)
   assert.match(await response.text(), /lang="en" dir="ltr"/)
 })
+
