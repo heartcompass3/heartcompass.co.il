@@ -35,5 +35,6 @@ const english = language === 'en'
     {cta}
   </button>
 </form>
-<p class="text-sm text-slate-600 mt-4 text-center italic">{trustText}</p>
+{trustText && <p class="text-sm text-slate-600 mt-4 text-center italic">{trustText}</p>}
 </div>
+

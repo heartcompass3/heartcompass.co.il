@@ -191,7 +191,11 @@ export const POST: APIRoute = async ({ request }) => {
     ? (language === 'en' ? '/en/contact-thank-you' : '/contact-thank-you')
     : (language === 'en' ? '/en/thank-you' : '/')
   const requestedNext = fields._next || fallbackNext
-  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !/[\\\r\n]/.test(requestedNext)
+  // Registration for this game may continue to its exact, trusted demo URL.
+  // Every other external destination still falls back to the local thank-you page.
+  const isGameDemo = !isContactInquiry && fields.tool_category === 'game' &&
+    requestedNext === `https://roadmap-zeta-ten.vercel.app/demo?lang=${language}`
+  const next = isGameDemo || (requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !/[\\\r\n]/.test(requestedNext))
     ? requestedNext : fallbackNext
 
   if (isContactInquiry) {
@@ -242,3 +246,4 @@ export const POST: APIRoute = async ({ request }) => {
   const location = next !== requestedNext || next.includes('#') ? next : `${next}#hc-newsletter-registered`
   return new Response(null, { status: 302, headers: { Location: location } })
 }
+

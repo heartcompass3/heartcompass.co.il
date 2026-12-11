@@ -97,9 +97,6 @@ const redirectTarget = isParentQuiz
   ? pageData.externalUrl
   : nextUrl;
 
-// A story demo is open to explore; guide downloads keep their existing access form.
-const openGameDemo = pageData.toolCategory === 'game' && Boolean(pageData.externalUrl);
-
 const faqSchema = pageData.faqItems?.length > 0
   ? {
       '@context': 'https://schema.org',
@@ -215,22 +212,15 @@ const subjectPrefix = english
         )}
 
         <section class="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-100">
-          {openGameDemo ? (
-            <div class="space-y-3">
-              <a href={redirectTarget} class="inline-flex items-center justify-center w-full rounded-xl bg-slate-900 px-6 py-4 text-lg font-bold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-                {pageData.cta || (english ? 'Explore the demo →' : 'להתנסות בדמו ←')}
-              </a>
-              {pageData.trustText && <p class="text-sm text-slate-600 text-center">{pageData.trustText}</p>}
-            </div>
-          ) : <ToolAccessForm
+          <ToolAccessForm
             language={language}
             redirectTo={redirectTarget}
             subject={subjectPrefix}
             toolCategory={pageData.toolCategory || (isToolLanding ? 'tool' : 'guide')}
             newsletterConsentText={(isParentQuiz || english) ? pageData.newsletterConsentText : undefined}
             cta={pageData.cta || defaultCta}
-            trustText={pageData.trustText || defaultTrust}
-          />}
+            trustText={pageData.trustText ?? defaultTrust}
+          />
         </section>
       </div>
 
@@ -268,4 +258,5 @@ const subjectPrefix = english
   <CookieBanner language={language} />
 </body>
 </html>
+
 
