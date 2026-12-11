@@ -220,7 +220,7 @@ const subjectPrefix = english
               <a href={redirectTarget} class="inline-flex items-center justify-center w-full rounded-xl bg-slate-900 px-6 py-4 text-lg font-bold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
                 {pageData.cta || (english ? 'Explore the demo →' : 'להתנסות בדמו ←')}
               </a>
-              <p class="text-sm text-slate-600 text-center">{pageData.trustText || (english ? 'Free. No sign-up or contact details required.' : 'חינם, ללא הרשמה וללא מסירת פרטים.')}</p>
+              {pageData.trustText && <p class="text-sm text-slate-600 text-center">{pageData.trustText}</p>}
             </div>
           ) : <ToolAccessForm
             language={language}
