@@ -349,7 +349,8 @@ const ui = {
       const outcome = sorted[outcomeIndex] || {}
 
       badgeEl.className = `mb-4 inline-block rounded-full border px-4 py-1.5 text-sm font-bold badge-${Math.min(2, outcomeIndex)}`
-      badgeEl.textContent = outcome.badge || outcome.title || ''
+      badgeEl.textContent = outcome.badge || ''
+      badgeEl.hidden = !outcome.badge || outcome.badge === outcome.title
       resultTitle.textContent = outcome.title || ''
       descEl.textContent = outcome.text || ''
       focusEl.textContent = outcome.nextStep || ''
