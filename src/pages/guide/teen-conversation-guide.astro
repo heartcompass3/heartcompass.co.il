@@ -8,7 +8,7 @@ import { buildWhatsAppHref } from '../../lib/whatsapp'
 import site from '../../content/pages/site.json'
 
 const pageData = await sanity.fetch(`*[_type == "landingPage" && slug.current == "teen-conversation-guide"][0]{
-  title, subtitle, seoDescription, mainImage{alt,asset->{url}}, content, bullets, cta, trustText,
+  contentUpdatedAt, _updatedAt, title, subtitle, seoDescription, mainImage{alt,asset->{url}}, content, bullets, cta, trustText,
   faqItems[]{question,answer}, newsletterConsent, newsletterConsentText,
   parentConversationMap{intro,situationQuestion,situations[]{key,label},innerQuestion,innerSignals[]{key,label},responseQuestion,responses[]{key,label},profiles[]{key,title,summary,blindSpot,move,phrase,objection},safetyTitle,safetyText}
 }`)
@@ -42,7 +42,8 @@ const profiles = map.profiles?.length ? map.profiles : fallbackProfiles
 const faqSchema = pageData.faqItems?.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pageData.faqItems.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) } : null
 const breadcrumbSchema = buildBreadcrumbListSchema({ siteUrl: site.siteUrl, brandName: site.brand, crumbs: [{ name: 'כלים ומדריכים', item: `${site.siteUrl}/tools` }, { name: pageData.title, item: canonical }] })
 const whatsappHref = buildWhatsAppHref(site.whatsAppPhone, 'היי יוסי, עברתי על מפת השיחה עם המתבגר/ת. אני רוצה להבין איך אפשר להפוך את זה לשינוי בבית שלנו.')
-const schema = [breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
+const schema = [{ '@context': 'https://schema.org', '@type': 'WebPage', url: canonical,
+  name: pageData.title, inLanguage: 'he', dateModified: pageData.contentUpdatedAt || pageData._updatedAt }, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
 ---
 
 <BaseLayout title={pageData.title} description={pageData.seoDescription || pageData.subtitle} canonical={canonical} ogImage={pageData.mainImage?.asset?.url} ogImageAlt={pageData.mainImage?.alt || pageData.title} schema={schema} preload={pageData.mainImage?.asset?.url ? { href: pageData.mainImage.asset.url } : undefined}>

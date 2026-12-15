@@ -12,7 +12,21 @@ const { video } = Astro.props
 const canonical = new URL(`/videos/${video.id}`, site.siteUrl).href
 const embedUrl = `https://www.youtube.com/embed/${video.id}`
 const thumbnailUrl = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
-const description = `צפו ביוסי מדלסי ממצפן הלב בסרטון ״${video.title}״.`
+const videoDescriptions: Record<string, string> = {
+  "C3tFtybKkR0": "איך עובר המסר מ״שכחת שוב״ ל״ככה אתה״? יוסי מדלסי על ההבדל בין הערה על מה שקרה לבין התווית שילד לומד להדביק לעצמו.",
+  "8o7vNbDbnsQ": "ילד שותק כשהוא מגיע למקום חדש. האם הוא ביישן או שעדיין בודק מה קורה סביבו? יוסי מדלסי על מה שאפשר לראות לפני שמגדירים אותו.",
+  "2hXYNFL4BCE": "מה מרוויחים כשמוותרים מראש על משהו שרוצים? יוסי מדלסי על הפחד מכישלון ועל הרגע שבו האפשרות לא לנסות בכלל מרגישה בטוחה יותר.",
+  "-IlZA5hdYjA": "הילד אומר שהוא לא רוצה לחזור מחר לבית הספר. יוסי מדלסי על מה שחשוב להבין באותו רגע ואיך מתחילים לברר מה קרה לו שם.",
+  "yocdrxYh_xk": "עבדתם קשה, הגעתם למטרה והשמחה שחיכיתם לה לא הגיעה. יוסי מדלסי על הפער בין מה שרצינו להשיג לבין מה שקיווינו להרגיש.",
+  "jL2caQQXTbo": "למה הילד מתפרץ דווקא עליי כשניסיתי לעזור לו? יוסי מדלסי על מה שקורה בין הורה לילד ברגעים שבהם השיחה עולה לטונים גבוהים.",
+  "PODTM6VrMo8": "למה משפט אחד של הילד מצליח להוציא אותנו משלווה? יוסי מדלסי על מה שההתנהגות שלו מעוררת בנו ואיך זה משפיע על התגובה שלנו.",
+  "IEMMryDiD2o": "איך ניסיון לפתור קושי יכול לגרום לו לחזור שוב ושוב? יוסי מדלסי על מה שכדאי לבדוק כשאנחנו משקיעים יותר ומקבלים את אותה תוצאה.",
+  "s0qIFNvTiZw": "הילד החליט לוותר על משהו שהיה חשוב לו. איך יודעים אם זו בחירה שלו או ניסיון להימנע מאכזבה? נקודת מבט להורים עם יוסי מדלסי.",
+  "95ZUS5QkJtU": "רגע לפני שהתפרצתם על הילד, מה עבר לכם בראש? יוסי מדלסי על הפער בין מה שהילד עשה לבין המשמעות שנתתם להתנהגות שלו באותו רגע.",
+  "V53qZ_sJgMI": "קיבלתם את תוצאות האבחון של הילד. איך מדברים איתו על הקושי בלי להפוך את האבחנה לזהות שלו? יוסי מדלסי מציע נקודת מבט להורים."
+}
+const searchTitle = video.id === '3-ttg8m03fk' ? 'למה מתבגרים משקרים להורים גם במחיר פגיעה באמון?' : video.title
+const description = videoDescriptions[video.id] || `צפו ביוסי מדלסי ממצפן הלב בסרטון ״${video.title}״.`
 const uploadDate = normalizeVideoDate(video.published)
 const schema = uploadDate ? [{
   '@context': 'https://schema.org', '@type': 'VideoObject',
@@ -20,7 +34,7 @@ const schema = uploadDate ? [{
   mainEntityOfPage: canonical, url: canonical,
 }] : []
 ---
-<BaseLayout title={`${video.title} | מצפן הלב`} description={description} canonical={canonical} ogImage={thumbnailUrl} schema={schema}>
+<BaseLayout title={`${searchTitle} | מצפן הלב`} description={description} canonical={canonical} ogImage={thumbnailUrl} schema={schema}>
   <article class="mx-auto max-w-4xl px-4 py-6 text-right">
     <a href="/videos" class="text-primary underline">לכל הסרטונים</a>
     <h1 class="my-4 text-3xl font-display font-black text-primary">{video.title}</h1>

@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import site from '../content/pages/site.json'
 const languageLinks = ['he','en'].map(language => ({language, href: new URL((language === 'en' ? '/en' : '') + '/editorial-policy', site.siteUrl).href}))
 ---
-<BaseLayout title="מדיניות כתיבה, מקורות ובדיקת מאמרים | מצפן הלב" description="איך נכתבים המאמרים במצפן הלב, איך אנחנו משתמשים במחקרים ובסיפורים ומה אומר תאריך הבדיקה האישית." language="he" languageLinks={languageLinks}>
+<BaseLayout title="מדיניות כתיבה, מקורות ובדיקת מאמרים | מצפן הלב" description="איך נכתבים ונבדקים המאמרים במצפן הלב, מה תפקידם של מקורות המחקר ואיך אפשר לפנות ליוסי מדלסי עם הערה או בקשה לתיקון." language="he" languageLinks={languageLinks}>
   <main class="max-w-3xl mx-auto px-6 py-16 leading-relaxed">
     <a class="underline" href="/en/editorial-policy" lang="en">English</a>
     <h1 class="text-4xl font-bold my-8">מדיניות כתיבה, מקורות ובדיקת מאמרים</h1>

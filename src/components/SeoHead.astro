@@ -28,7 +28,8 @@ const resolvedTitle = (() => {
   if (!t) return brand
   // אם הכותרת כבר כוללת את שם המותג או מפריד נפוץ – לא מוסיפים.
   if (t.includes(brand) || t.includes('|') || t.includes('–') || t.includes('-')) return t
-  return `${t} | ${brand}`
+  const branded = `${t} | ${brand}`
+  return branded.length > 70 ? t : branded
 })()
 
 const defaultDescription =

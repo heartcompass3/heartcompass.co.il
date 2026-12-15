@@ -142,7 +142,7 @@ const labels = {
   contactPrefix:t('היי יוסי, השתמשתי במפענח רגעי הפיצוץ.','Hi Yossi, I used Parenting Pause.'),
 }
 ---
-<BaseLayout title={`${title} | ${brands}`} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[schema]} ogImage={heroImage} ogImageAlt={heroImage ? imageAlt : undefined}>
+<BaseLayout title={language === 'en' ? 'How to Stop an Argument With Your Teen Escalating | Heart Compass' : title} description={description} canonical={canonical} language={language} languageLinks={languageLinks} schema={[schema]} ogImage={heroImage} ogImageAlt={heroImage ? imageAlt : undefined}>
   <section class="animate-fade-in py-16 md:py-24 bg-background min-h-screen">
     <div class:list={['mx-auto px-6', isEn ? 'max-w-5xl' : 'max-w-3xl']}>
       <Breadcrumbs language={language} items={[toolsPage, { name: t("מפענח רגעי הפיצוץ", "Parenting Pause"), href: canonical }]} />
