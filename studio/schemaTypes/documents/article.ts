@@ -61,6 +61,19 @@ export default defineType({
       options: {
         source: 'title',
         maxLength: 96,
+        // Match ARTICLE_BY_SLUG_QUERY. Older articles without a language are Hebrew.
+        isUnique: async (slug, {document, getClient}) => {
+          if (!document?._id || !slug) return true
+          const id = document._id.replace(/^drafts\./, '').replace(/^versions\.[^.]+\./, '')
+          const client = getClient({apiVersion: '2025-02-19'})
+            .withConfig({perspective: 'raw', useCdn: false})
+          return client.fetch<boolean>(
+            `count(*[_type == "article" && !(_id in path("versions.**")) &&
+              !(_id in [$id, $draft]) && coalesce(language, "he") == $language &&
+              slug.current == $slug]) == 0`,
+            {id, draft: 'drafts.' + id, language: document.language ?? 'he', slug},
+          )
+        },
       },
       validation: (Rule) => Rule.required(),
     }),
