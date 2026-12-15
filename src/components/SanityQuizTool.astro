@@ -5,6 +5,7 @@ import LanguageLink from './LanguageLink.astro'
 import site from '../content/pages/site.json'
 
 interface Props {
+  siteSettings?: any
   slug: string
   pageData: any
   language?: 'he' | 'en'
@@ -15,8 +16,17 @@ const isEn = language === 'en'
 const alternate = isEn ? 'he' : 'en'
 const tool = pageData.interactiveTool || {}
 const questions = tool.questions || []
-const results = tool.results || []
-const exercise = tool.practicalExercise || null
+// Older Hebrew documents store plain steps and omit the shared quiz thresholds.
+const limits: Record<string, number> = { flexible: 7, forming: 11, fixed_identity: 15 }
+const results = (tool.results || []).map((row: any) =>
+  slug === 'child-identity-vs-diagnosis-assessment' && questions.length === 5
+    ? { ...row, maxScore: row.maxScore ?? limits[row.key] } : row)
+const rawExercise = tool.practicalExercise
+const exercise = rawExercise ? {
+  ...rawExercise,
+  steps: (rawExercise.steps || []).filter(Boolean).map((step: any) =>
+    typeof step === 'string' ? { text: step } : step),
+} : null
 
 const toolBasePath = isEn ? `/en/tools/${slug}` : `/tools/${slug}`
 const guideBasePath = isEn ? `/en/guide/${slug}` : `/guide/${slug}`
@@ -26,17 +36,17 @@ const publishedCounterpart = (pageData.translations ?? []).find(
   (t: { language?: string; slug?: { current?: string } }) =>
     (t.language || 'he') === alternate && t.slug?.current,
 )
-const counterpartGuidePath = publishedCounterpart
+const counterpartToolPath = publishedCounterpart?.hasQuestions
   ? alternate === 'en'
-    ? `/en/guide/${publishedCounterpart.slug.current}`
-    : `/guide/${publishedCounterpart.slug.current}`
+    ? `/en/tools/${publishedCounterpart.slug.current}`
+    : `/tools/${publishedCounterpart.slug.current}`
   : null
 
 const canonical = new URL(toolBasePath, site.siteUrl).href
-const languageLinks = counterpartGuidePath
+const languageLinks = counterpartToolPath
   ? [
       { language, href: canonical },
-      { language: alternate, href: new URL(counterpartGuidePath, site.siteUrl).href },
+      { language: alternate, href: new URL(counterpartToolPath, site.siteUrl).href },
     ]
   : []
 
@@ -81,6 +91,7 @@ const ui = {
 ---
 
 <BaseLayout
+  siteSettings={Astro.props.siteSettings}
   language={language}
   title={title}
   description={description}
@@ -97,9 +108,9 @@ const ui = {
           { name: pageData.title, href: canonical },
         ]}
       />
-      {counterpartGuidePath && (
+      {counterpartToolPath && (
         <div class="mb-4 flex justify-end">
-          <LanguageLink href={counterpartGuidePath} language={alternate} />
+          <LanguageLink href={counterpartToolPath} language={alternate} />
         </div>
       )}
 

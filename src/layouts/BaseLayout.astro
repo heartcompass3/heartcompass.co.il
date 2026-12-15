@@ -220,7 +220,7 @@ const alreadyHasService = schemaArray.some(
 )
 
 // אם העמוד מספק Person משלו (למשל דף "אודות" עם ביוגרפיה) — לא מזריקים את הגנרי.
-const alreadyHasPerson = schemaArray.some((s) => s && s['@type'] === 'Person')
+const alreadyHasPerson = schemaArray.some((s) => s && (s['@type'] === 'Person' || s.mainEntity?.['@type'] === 'Person'))
 
 // Give every page a language-bearing WebPage entity, including policy pages.
 const pageTypes = ['WebPage', 'ProfilePage', 'AboutPage', 'ContactPage', 'CollectionPage']

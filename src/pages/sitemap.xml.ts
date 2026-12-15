@@ -100,6 +100,8 @@ export const GET: APIRoute = async () => {
   // /specialties, /tools).
   const staticPages = [
     { url: '/', lastmod: homeUpdatedAt || buildDate },
+    { url: '/editorial-policy', lastmod: '' },
+    { url: '/en/editorial-policy', lastmod: '' },
     { url: '/about', lastmod: aboutUpdatedAt || buildDate },
     { url: '/method', lastmod: methodUpdatedAt || buildDate },
     { url: '/articles', lastmod: buildDate },

@@ -48,6 +48,7 @@ const toAbsoluteUrl = (v) => {
   }
 }
 
+const fallbackLanguage = languageLinks.find((link: {language: string}) => link.language === 'he')
 const defaultOgImage = `${site.siteUrl}/assets/og-image.jpg`
 const resolvedOgImage = toAbsoluteUrl(ogImage) || defaultOgImage
 
@@ -59,6 +60,7 @@ const resolvedOgImageAlt = clean(ogImageAlt) || resolvedTitle
 <meta name="description" content={resolvedDescription} />
 {resolvedAuthor && <meta name="author" content={resolvedAuthor} />}
 <link rel="canonical" href={resolvedCanonical} />
+{languageLinks.length > 1 && fallbackLanguage && !languageLinks.some((l: {language: string}) => l.language === 'x-default') && <link rel="alternate" hreflang="x-default" href={fallbackLanguage.href} />}
 {languageLinks.length > 1 && languageLinks.map((alternate: {language: string; href: string}) => (
   <link rel="alternate" hreflang={alternate.language} href={alternate.href} />
 ))}

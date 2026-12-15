@@ -45,7 +45,7 @@ const components = {
       const filename = filenamePrefix ? `${filenamePrefix}-${inlineImageIndex}` : undefined
       const src = withFilename(urlFor(value).width(900).url(), filename) || urlFor(value).width(900).url()
       const fullSrc = withFilename(urlFor(value).width(1800).url(), filename) || urlFor(value).width(1800).url()
-      const alt = value.alt || ''
+      const alt = String(value.alt || value.caption || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       const caption = value.caption || ''
 
       // ממדים מ-Sanity metadata (אם הגיעו בקוורי) — מונעים CLS,

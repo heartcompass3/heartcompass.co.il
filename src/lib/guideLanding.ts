@@ -10,6 +10,8 @@ export function fetchGuideLanding(slug: string, language: 'he' | 'en' = 'he') {
     `
     *[_type == "landingPage" && coalesce(language, "he") == $language && slug.current == $slug][0]{
       _id,
+      contentUpdatedAt,
+      _updatedAt,
       language,
       title,
       subtitle,
@@ -43,7 +45,7 @@ export function fetchGuideLanding(slug: string, language: 'he' | 'en' = 'he') {
         secondOptions[]{ _key, key, label },
         questions[]{
           _key,
-          prompt,
+          "prompt": coalesce(prompt, question),
           focus,
           options[]{ _key, label, score, level }
         },
@@ -60,7 +62,7 @@ export function fetchGuideLanding(slug: string, language: 'he' | 'en' = 'he') {
         },
         practicalExercise{
           title,
-          steps[]{ _key, title, text },
+          steps,
           vocabSwapTitle,
           vocabSwapRows[]{ _key, labelSpeech, essenceSpeech }
         },
@@ -70,7 +72,8 @@ export function fetchGuideLanding(slug: string, language: 'he' | 'en' = 'he') {
       },
       "translations": *[_type == "landingPage" && !(_id in path("drafts.**")) && defined(slug.current) && (_id == ^.translationOf._ref || translationOf._ref == ^._id)]{
         language,
-        slug
+        slug,
+        "hasQuestions": count(interactiveTool.questions) > 0
       }
     }
   `,

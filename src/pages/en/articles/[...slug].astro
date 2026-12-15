@@ -1,4 +1,5 @@
 ---
+import { publicSettings } from '../../../lib/publicPageData'
 import ArticlePage from '../../../components/ArticlePage.astro'
 import NotFoundPage from '../../../components/NotFoundPage.astro'
 import { sanity } from '../../../lib/sanity'
@@ -6,7 +7,10 @@ import { ARTICLE_BY_SLUG_QUERY } from '../../../lib/sanityQueries'
 const raw = Astro.params.slug || ''
 const slug = raw.trim().replace(/^\/+/, '')
 if (slug !== raw) return Astro.redirect(`/en/articles/${encodeURI(slug)}`, 301)
-const article = await sanity.fetch(ARTICLE_BY_SLUG_QUERY, {slug, language: 'en'})
+const [article, siteSettings] = await Promise.all([
+  sanity.fetch(ARTICLE_BY_SLUG_QUERY, {slug, language: 'en'}),
+  publicSettings().catch(() => null),
+])
 if (!article) Astro.response.status = 404
 ---
-{article ? <ArticlePage article={article} slug={slug} language="en" /> : <NotFoundPage language="en" />}
+{article ? <ArticlePage siteSettings={siteSettings} article={article} slug={slug} language="en" /> : <NotFoundPage language="en" />}

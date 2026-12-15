@@ -139,6 +139,7 @@ const subjectPrefix = english
   <title>{pageTitle}</title>
   {metaDescription && <meta name="description" content={metaDescription} />}
   <link rel="canonical" href={canonicalUrl} />
+  {showBilingualControls && alternateUrl && <link rel="alternate" hreflang="x-default" href={english ? alternateUrl : canonicalUrl} />}
   {showBilingualControls && alternateUrl && <link rel="alternate" hreflang={language} href={canonicalUrl} />}
   {showBilingualControls && alternateUrl && <link rel="alternate" hreflang={alternate} href={alternateUrl} />}
 
@@ -161,7 +162,11 @@ const subjectPrefix = english
   </style>
   <script is:inline src="https://cdn.tailwindcss.com"></script>
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
-  {pageSchema && <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />}
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'WebPage', name: pageData.title,
+    url: canonicalUrl, inLanguage: language, ...pageSchema,
+    dateModified: pageData.contentUpdatedAt || pageData._updatedAt || undefined,
+  }).replace(/</g, '\\u003c')} />
   <Tracking />
 </head>
 <body class="bg-slate-50 text-slate-900 font-['Assistant',sans-serif] antialiased">

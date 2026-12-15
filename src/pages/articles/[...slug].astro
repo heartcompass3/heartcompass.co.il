@@ -1,4 +1,5 @@
 ---
+import { publicSettings, articleIndex } from '../../lib/publicPageData'
 import ArticlePage from "../../components/ArticlePage.astro"
 import NotFoundPage from "../../components/NotFoundPage.astro"
 import { sanity } from "../../lib/sanity"
@@ -25,7 +26,11 @@ const OLD_SLUG_REDIRECTS: Record<string, string> = {
   'midlife-crisis-in-men': 'midlife-crisis-external-escapes-psychology',
 }
 
-const article = await sanity.fetch(ARTICLE_BY_SLUG_QUERY, { slug, language: "he" })
+const [article, siteSettings, allArticles] = await Promise.all([
+  sanity.fetch(ARTICLE_BY_SLUG_QUERY, { slug, language: "he" }),
+  publicSettings().catch(() => null),
+  articleIndex().catch(() => []),
+])
 
 if (!article) {
   if (slug && OLD_SLUG_REDIRECTS[slug]) {
@@ -35,4 +40,4 @@ if (!article) {
 }
 
 ---
-{article ? <ArticlePage article={article} slug={slug} language="he" /> : <NotFoundPage language="he" />}
+{article ? <ArticlePage siteSettings={siteSettings} allArticles={allArticles} article={article} slug={slug} language="he" /> : <NotFoundPage language="he" />}

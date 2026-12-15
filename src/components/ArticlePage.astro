@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import site from '../content/pages/site.json'
 import { sanity } from '../lib/sanity'
-import { ARTICLES_QUERY } from '../lib/sanityQueries'
 import PortableText from '../components/PortableText.astro'
 import Breadcrumbs from './Breadcrumbs.astro'
 import LanguageLink from './LanguageLink.astro'
@@ -35,7 +34,7 @@ const otherLanguage = languageLinks.find(a => a.language !== language)
 const painTranslations = en && article.pains?.length ? await sanity.fetch(`*[_type == "page" && slug.current in $slugs && coalesce(seo.noindex, false) == false]{title,"slug":slug.current}`, {slugs:article.pains.map((pain: any) => `en/pain/${pain.slug}`)}) : []
 const painLinks = en ? painTranslations.map((pain: any) => ({title:pain.title,href:`/${pain.slug}`})) : (article.pains || []).map((pain: any) => ({title:pain.title,href:`/pain/${pain.slug}`}))
 // Related reading stays within the body-reviewed primary audience and shared topics.
-const allArticles = en ? [] : await sanity.fetch(ARTICLES_QUERY)
+const allArticles = Astro.props.allArticles ?? []
 const taxonomy = effectiveTaxonomy([...allArticles,article],fallbackTaxonomy)
 const placement = taxonomy[slug]
 const library = insightDomains.find(d => d.id === placement?.domain)
@@ -190,6 +189,7 @@ const schemas = faqSchema
 ---
 
 <BaseLayout
+  siteSettings={Astro.props.siteSettings}
   title={title}
   language={language}
   languageLinks={languageLinks}
@@ -266,7 +266,7 @@ const schemas = faqSchema
             <span class="font-bold text-primary">{article.authorLine || (en ? "By Yossi Medalsi" : `מאת ${article.author?.name || site.fullName}`)}</span>
             {reviewedOn && <span>{t("יוסי מדלסי בדק את המאמר ב־", "Reviewed by Yossi Medalsi on ")}<time datetime={article.yossiReviewedOn}>{reviewedOn}</time></span>}
             <a class="underline" href={policyPath}>{t("איך נכתבים ונבדקים המאמרים", "How we write and review articles")}</a>
-            {updatedDate && <><span>•</span><span>{t("עודכן:", "Updated:")} {updatedDate}</span></>}
+            {updatedDate && <><span>•</span><span>{t("עודכן:", "Updated:")} <time datetime={displayUpdatedAt}>{updatedDate}</time></span></>}
             {readTime > 0 && <><span>•</span><span>{readTime} {t("דק׳ קריאה", "min read")}</span></>}
           </div>
 

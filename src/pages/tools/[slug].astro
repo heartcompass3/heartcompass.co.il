@@ -1,12 +1,16 @@
 ---
+import { publicSettings } from '../../lib/publicPageData'
 import { fetchGuideLanding } from '../../lib/guideLanding'
 import SanityQuizTool from '../../components/SanityQuizTool.astro'
 
 const { slug } = Astro.params
 if (!slug) return new Response('Not found', { status: 404 })
-const pageData = await fetchGuideLanding(slug, 'he')
+const [pageData, siteSettings] = await Promise.all([
+  fetchGuideLanding(slug, 'he'),
+  publicSettings().catch(() => null),
+])
 if (!pageData || !pageData.interactiveTool?.questions?.length) {
   return new Response('Not found', { status: 404 })
 }
 ---
-<SanityQuizTool slug={slug} pageData={pageData} language="he" />
+<SanityQuizTool siteSettings={siteSettings} slug={slug} pageData={pageData} language="he" />

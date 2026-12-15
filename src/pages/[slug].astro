@@ -21,6 +21,8 @@ const languageLinks = englishVersion ? [
 const page = await sanity.fetch(
   `*[_type == "page" && slug.current == $slug][0]{
     title,
+    contentUpdatedAt,
+    _updatedAt,
     excerpt,
     body,
     specialty{
@@ -87,7 +89,8 @@ const faqSchema =
       }
     : null
 
-const schemaArray = [breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
+const schemaArray = [{ '@context': 'https://schema.org', '@type': 'WebPage', url: canonical,
+  name: heading, inLanguage: 'he', dateModified: page.contentUpdatedAt || page._updatedAt }, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
 ---
 
 <BaseLayout
