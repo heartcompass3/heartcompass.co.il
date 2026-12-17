@@ -320,7 +320,7 @@ mergedSchema = mergedSchema.map((item) =>
       {language === "en" ? "Skip to main content" : "דלג לתוכן הראשי"}
     </a>
     <div lang={language} dir={language === 'en' ? 'ltr' : 'rtl'}><Navigation settings={resolvedSiteSettings} language={language} languageLinks={languageLinks} /></div>
-    <main id="main-content">
+    <main id="main-content" data-readable-contrast={['/about', '/method', '/specialties/parents', '/specialties/youth'].includes(Astro.url.pathname.replace(/^\/en(?=\/)/, '').replace(/\/$/, '')) ? 'true' : undefined}>
       <slot />
     </main>
     {language === 'en' ? <EnglishSiteFooter settings={resolvedSiteSettings} /> : <div lang="he" dir="rtl"><Footer settings={resolvedSiteSettings} /></div>}
@@ -331,3 +331,19 @@ mergedSchema = mergedSchema.map((item) =>
     <ExitIntentWhatsApp language={language} />
   </body>
 </html>
+
+<style is:global>
+  /* Keep the original gold for backgrounds, borders and dark surfaces.
+     On the audited pages, the existing darker brand tone is for text on light surfaces. */
+  html:not(.dark) #main-content[data-readable-contrast="true"] .text-accent:not(.bg-primary *) {
+    color: hsl(var(--gold-dark));
+  }
+
+  html:not(.dark) #main-content[data-readable-contrast="true"] :is(.text-primary\/50, .text-primary\/55, .text-primary\/60):not(.bg-primary *) {
+    color: hsl(var(--primary) / 0.75);
+  }
+
+  html:not(.dark) #main-content[data-readable-contrast="true"] .hover\:text-accent:is(:hover, :focus-visible):not(.bg-primary *) {
+    color: hsl(var(--gold-dark));
+  }
+</style>
